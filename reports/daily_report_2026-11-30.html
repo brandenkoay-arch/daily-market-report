@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>HZ Capital — November 30, 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+     background:#0d0d0d;color:#e0e0e0;line-height:1.5;font-size:14px}
+
+/* STICKY HEADER */
+.sticky-header{position:sticky;top:0;z-index:100;background:#111;
+  border-bottom:1px solid #222;padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+.site-title{font-size:13px;font-weight:700;color:#fff}
+.site-sub{font-size:11px;color:#666;margin-top:1px}
+.regime-pill{font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;color:#000;white-space:nowrap}
+
+/* SECTIONS */
+.section{padding:12px 12px 4px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:0.8px;
+  text-transform:uppercase;color:#555;margin-bottom:8px}
+
+/* ALERTS */
+.alert-card{background:#1a0800;border:1px solid #ff6d00;border-radius:10px;
+  padding:12px 14px;margin-bottom:8px}
+.alert-type{font-size:10px;font-weight:700;color:#ff6d00;letter-spacing:0.5px;text-transform:uppercase}
+.alert-ticker{font-size:15px;font-weight:800;color:#ff9d4a;margin:2px 0}
+.alert-msg{font-size:12px;color:#ccc;line-height:1.5}
+
+/* MACRO */
+details.macro-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;
+  overflow:clip;margin-bottom:8px}   /* clip, NOT hidden — hidden breaks sticky */
+details.macro-card > summary{list-style:none;cursor:pointer;padding:13px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+details.macro-card > summary::-webkit-details-marker{display:none}
+details.macro-card > summary::marker{display:none}
+details.macro-card[open] .chevron{transform:rotate(180deg)}
+.macro-title{font-size:14px;font-weight:700;color:#fff}
+.macro-body{padding:12px 14px 14px;font-size:13px;color:#bbb;
+  line-height:1.75;border-top:1px solid #222}
+
+/* SECTOR OVERVIEW */
+.sector-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;overflow:hidden}
+.sector-row{display:flex;align-items:flex-start;gap:10px;
+  padding:9px 14px;border-bottom:1px solid #1e1e1e}
+.sector-row:last-child{border-bottom:none}
+.sector-name{font-size:11px;font-weight:700;color:#777;
+  text-transform:uppercase;letter-spacing:0.3px;
+  min-width:110px;flex-shrink:0;padding-top:2px}
+.sector-chips{display:flex;gap:5px;flex-wrap:wrap}
+.stk-chip{background:#252525;border-radius:4px;padding:2px 8px;
+  font-size:11px;color:#82b1ff;font-weight:700}
+.stk-chip.buy{color:#00c853}
+.stk-chip.watch{color:#ffd600}
+.stk-chip.avoid{color:#ff6d6d}
+
+/* FILTER BAR */
+.filter-bar{position:sticky;top:53px;z-index:99;background:#111;
+  border-bottom:1px solid #1e1e1e;padding:8px 12px;
+  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-top:12px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filt{background:#1e1e1e;border:1px solid #2a2a2a;color:#888;
+  padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;transition:all 0.15s;user-select:none}
+.filt.active{background:#82b1ff;color:#000;border-color:#82b1ff}
+
+/* STOCK CARDS */
+details.stock-card{background:#1a1a1a;border-radius:12px;margin-bottom:9px;
+  overflow:clip;border:1px solid #222}   /* clip, NOT hidden — hidden breaks sticky */
+details.stock-card[open]{border-color:#333}
+details.stock-card > summary{list-style:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;padding:13px 14px}
+details.stock-card > summary::-webkit-details-marker{display:none}
+details.stock-card > summary::marker{display:none}
+details.stock-card[open] .chevron{transform:rotate(180deg)}
+
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rank-num{font-size:15px;font-weight:800;color:#444;min-width:22px}
+.tk{font-size:17px;font-weight:800;color:#82b1ff}
+.co-name{font-size:12px;color:#888;flex:1;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chevron{font-size:10px;color:#555;transition:transform 0.2s;flex-shrink:0}
+
+.badge-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.b-buy{background:#00c853;color:#000}
+.b-watch{background:#ffd600;color:#000}
+.b-wait{background:#ff9d4a;color:#000}
+.b-avoid{background:#d50000;color:#fff}
+.b-dash{background:#2a2a2a;color:#666}
+
+/* TODAY AT A GLANCE */
+.glance-card{background:linear-gradient(135deg,#141a26,#101418);border:1px solid #2a3550;
+  border-radius:12px;padding:14px;margin-bottom:8px}
+.glance-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.glance-stat{background:#1a2230;border-radius:8px;padding:7px 12px;flex:1;min-width:90px}
+.glance-label{font-size:9px;color:#5a6a8a;text-transform:uppercase;letter-spacing:0.5px}
+.glance-val{font-size:14px;font-weight:800;color:#e8eeff;margin-top:2px}
+.glance-line{font-size:12px;color:#9ab;line-height:1.6}
+.glance-line b{color:#82b1ff}
+.delta-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;
+  padding:1px 7px;margin:1px 3px 1px 0}
+.d-new{background:rgba(0,200,83,0.15);color:#00c853;border:1px solid rgba(0,200,83,0.35)}
+.d-drop{background:rgba(213,0,0,0.12);color:#ff6d6d;border:1px solid rgba(213,0,0,0.3)}
+.setup-line{font-size:11px;color:#4dd0a5;padding-top:4px}
+
+/* TRACK RECORD */
+.track-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:12px 14px}
+.track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.track-cell{background:#1e1e1e;border-radius:8px;padding:8px 10px}
+.track-h{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.track-v{font-size:15px;font-weight:800;margin-top:2px}
+.tr-pos{color:#00c853}.tr-neg{color:#ff6d6d}.tr-neu{color:#bbb}
+.track-note{font-size:11px;color:#555;margin-top:8px;line-height:1.5}
+.b-high{background:rgba(130,177,255,0.15);color:#82b1ff;border:1px solid rgba(130,177,255,0.3)}
+.b-medium{background:rgba(255,214,0,0.1);color:#ffd600;border:1px solid rgba(255,214,0,0.25)}
+.b-low{background:rgba(255,109,0,0.1);color:#ff6d00;border:1px solid rgba(255,109,0,0.25)}
+
+.score-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:#252525;border-radius:4px;padding:2px 7px;font-size:11px;color:#666}
+.chip b{color:#bbb}
+.rationale{font-size:12px;color:#666;line-height:1.5;padding-top:6px;border-top:1px solid #222}
+
+/* CARD BODY */
+.card-body{border-top:1px solid #222}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:10px 12px;background:#141414}
+.meta-item{background:#1e1e1e;border-radius:6px;padding:6px 8px}
+.meta-label{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.meta-val{font-size:13px;font-weight:700;color:#ddd;margin-top:1px}
+.case-section{padding:12px 14px}
+.case-section+.case-section{border-top:1px solid #1e1e1e}
+.case-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+.case-bull .case-label{color:#00c853}
+.case-bear .case-label{color:#ff6d6d}
+.case-text{font-size:13px;line-height:1.75;color:#bbb}
+.risk-line{font-size:12px;color:#ff9d4a;padding:6px 14px 0}
+
+/* EARNINGS */
+.earnings-box{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:10px 14px}
+.earnings-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #1e1e1e;font-size:13px}
+.earnings-row:last-child{border-bottom:none}
+.no-items{color:#555;font-size:13px;padding:8px 0}
+
+/* FOOTER */
+.footer{text-align:center;font-size:11px;color:#333;padding:20px 14px 40px}
+
+/* ── EXPAND / COLLAPSE ERGONOMICS ──────────────────────────────────────
+   Long research notes used to be collapsible only from the very top, so
+   you had to scroll back up to close one. Three fixes:
+   1. the card's own header sticks below the toolbars while it is open,
+      so the collapse control is always one tap away while reading;
+   2. a matching collapse bar sits at the END of every long section;
+   3. a floating "collapse all" appears whenever anything is open.        */
+details.stock-card[open] > summary{position:sticky;top:98px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55);padding:9px 14px}
+/* While open the pinned header must stay SMALL — the teaser rows (scores,
+   setup, rationale) are redundant once the full body is on screen. */
+details.stock-card[open] > summary .score-chips,
+details.stock-card[open] > summary .setup-line,
+details.stock-card[open] > summary .rationale{display:none}
+details.stock-card[open] > summary .card-top{margin-bottom:4px}
+details.stock-card[open] > summary .badge-row{margin-bottom:0}
+details.macro-card[open] > summary{position:sticky;top:53px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55)}
+.collapse-bar{display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 14px;background:#151515;border-top:1px solid #262626;
+  color:#82b1ff;font-size:12px;font-weight:700;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.collapse-bar:active{background:#202020}
+.fab{position:fixed;right:14px;bottom:18px;z-index:300;background:#82b1ff;color:#000;
+  border:none;border-radius:24px;padding:14px 18px;font-size:12px;font-weight:800;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);cursor:pointer;display:none}   /* >=44px tap target */
+.fab.show{display:block}
+
+/* DESKTOP */
+@media(min-width:700px){
+  body{max-width:900px;margin:0 auto}
+  .filter-bar{top:57px}
+  .meta-grid{grid-template-columns:repeat(6,1fr)}
+  details.stock-card[open] > summary{top:102px}   /* clears the taller desktop toolbars */
+}
+@media(min-width:1100px){body{max-width:1100px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div>
+    <div class="site-title">HZ Capital</div>
+    <div class="site-sub">November 30, 2026</div>
+  </div>
+  <div class="regime-pill" style="background:#d50000">MARKET IN DOWNTREND</div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">⚡ Today in 30 Seconds</div>
+  <div class="glance-card">
+    <div class="glance-row">
+      <div class="glance-stat"><div class="glance-label">Regime</div><div class="glance-val" style="color:#d50000">MARKET IN DOWNTREND</div></div>
+      <div class="glance-stat"><div class="glance-label">Buy Setups</div><div class="glance-val">0</div></div>
+      <div class="glance-stat"><div class="glance-label">Wait</div><div class="glance-val">1</div></div>
+      <div class="glance-stat"><div class="glance-label">Watch</div><div class="glance-val">0</div></div>
+    </div>
+    <div class="glance-line">🏆 #1 pick: <b>ABNB</b> <span class="badge b-wait">WAIT — REGIME</span> reclaimed EMA20 today, holding above</div><div class="glance-line">Δ vs 2026-11-27: no list changes</div><div class="glance-line">📅 Event radar: <b>Jobs report (NFP)</b> in 4d · <b>FOMC rate decision</b> in 9d · <b>CPI release</b> in 10d</div><div class="glance-line" style="color:#667">🕐 Prices as of last US close: <b>2026-11-27</b></div>
+  </div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">📊 Macro Analysis</div>
+  <details class="macro-card" open>
+    <summary>
+      <span class="macro-title">🌍 MARKET IN DOWNTREND</span>
+      <span class="chevron">▼</span>
+    </summary>
+    <div class="macro-body"># MACRO BRIEFING: 2026-11-30<br><br>### 1. WHAT CHANGED SINCE YESTERDAY<br>The tape shifted decisively from &quot;cautious consolidation&quot; to a **violent relief rally**, driven by a 1-day surge in Semiconductors (SOXX +4.76%) and Tech (XLK +2.80%). This is the most important development: after weeks of bleeding (SOXX -21.73% 1M), a single day of 4-5% gains signals a potential bottoming attempt, not just noise. The VIX plunged 11.16% to 23.81, wiping out the &quot;panic froth&quot; premium from earlier in the week. However, this rally has occurred against a backdrop where the SPY remains **below both its 50-day and 200-day moving averages**, confirming the structural downtrend is intact despite the short-term bounce.<br><br>### 2. MARKET REGIME ASSESSMENT<br>The market is in a **fragile counter-trend bounce within a confirmed downtrend**. While the 1-day and 1-week data (SPY +5.58% 1W) show momentum returning, the 1-month data (SPY -5.33%) and technical positions (below key MAs) indicate that any rally is being sold into existing chip supply. The 10Y yield rising 1.82% to 4.94% is a headwind for equity valuations, suggesting that the rally is driven by technical oversold conditions and speculative momentum (Nvidia/SpaceX news) rather than fundamental macro improvement.<br><br>### 3. SECTOR LEADERSHIP<br>*   **Leading (1-Day):** **Semiconductors (SOXX)** and **Technology (XLK)** are the clear leaders, leading the charge off the lows. **Materials (XLB)** and **ARK Innovation (ARKK)** also showed strong 1-day moves (+1.84% and +3.18%), indicating risk-on sentiment is returnning to high-beta growth.<br>*   **Lagging (1-Day):** **Healthcare (XLV)** and **Utilities (XLU)** barely moved (+0.28% each), confirming that the rally is a chase for beaten-down technology, not a broad-based breadth improvement.<br>*   **Rotation Note:** Capital is rotating aggressively out of defensives and into beaten-down tech. This is often a sign of a short cover or an initial attempt to form a double-bottom, but it is not yet a confirmed trend reversal.<br><br>### 4. NEWS-DRIVEN RISKS &amp; CATALYSTS<br>1.  **Nvidia Earnings/Catalyst Risk (Immediate):** CNBC reports, **&quot;What Jensen Huang says next week is pivotal for the AI trade.&quot;** With SOXX relying heavily on a 4.76% one-day jump to regain confidence, any miss or soft guidance from Nvidia next week will likely trigger a sharp retest of the lows. This is the single largest binary risk to the current bounce.<br>2.  **Geopolitical/Supply Chain Uncertainty:** The headline **&quot;China-U.S. AI gap could widen as Washington cracks down on chip access&quot;** suggests that the regulatory environment remains hostile to semiconductor trade. Coupled with **China&#x27;s factory activity contracting for a second month**, demand for chips from China—a key market—is weakening. This undermines the long-term thesis for high-volume chip consumption.<br>3.  **Macro Data Cliff (4 Days Out):** The **NFP jobs report is scheduled for 2026-12-04**. With the 10Y yield already rising and the market in a downtrend, a hotter-than-expected jobs print could push yields higher, breaking the fragile support levels established by this week&#x27;s rally. Deflationary data might not save the tech sector from valuation compression.<br><br>### 5. GROWTH STOCK ENVIRONMENT<br>**Poor environment for taking new positions, but acceptable for holding strong leaders.** The environment is characterized by high volatility (VIX 23.81) and a downtrend (SPY &lt; 200DMA). Growth stocks are highly sensitive to rate expectations; with the 10Y at 4.94% and an FOMC decision in 9 days, the ball is in court for the Fed. The current rally is dangerous because it is driven by speculative headlines (SpaceX, Nvidia) rather than confirmed earnings or macro stabilization. Beating-down tech is richly rewarded today, but any failure at key resistance (likely the 50DMA) will result in swift capitulation.<br><br>### 6. POSTURE RECOMMENDATION<br>**NEUT</div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse macro analysis</div>
+  </details>
+</div>
+
+<div class="section">
+  <div class="section-title">🏭 Industry Overview</div>
+  <div class="sector-card">
+<div class="sector-row">
+  <div class="sector-name">Consumer Cyclical <span style="font-size:10px;color:#666">· <span style="color:#00c853">1D +2.1%</span> · <span style="color:#00c853">1W +6.7%</span> · <span style="color:#00c853">▲2</span></span></div>
+  <div class="sector-chips"><span class="stk-chip ">ABNB</span></div>
+</div></div>
+  
+  <details class="macro-card" style="margin-top:8px">
+    <summary><span class="macro-title" style="font-size:13px">📊 Sector rotation leaderboard (1-week momentum)</span><span class="chevron">▼</span></summary>
+    <div style="border-top:1px solid #222">
+<div class="sector-row">
+  <div class="sector-name">Semiconductors<span style="color:#00c853"> ▲13</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +4.8%</span> · <span style="color:#00c853">1W +8.7%</span> ·
+    1M -21.73%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">ARK Innovation<span style="color:#00c853"> ▲10</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +3.2%</span> · <span style="color:#00c853">1W +8.2%</span> ·
+    1M -19.16%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Small Cap Growth<span style="color:#00c853"> ▲3</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.2%</span> · <span style="color:#00c853">1W +8.0%</span> ·
+    1M -3.8%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Materials<span style="color:#ff6d6d"> ▼3</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.8%</span> · <span style="color:#00c853">1W +7.9%</span> ·
+    1M -0.72%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Technology<span style="color:#00c853"> ▲8</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.8%</span> · <span style="color:#00c853">1W +7.5%</span> ·
+    1M -15.15%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Communication Svcs<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.0%</span> · <span style="color:#00c853">1W +7.5%</span> ·
+    1M 6.2%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Disc<span style="color:#00c853"> ▲2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.1%</span> · <span style="color:#00c853">1W +6.7%</span> ·
+    1M 3.24%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Industrials<span style="color:#00c853"> ▲2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.6%</span> · <span style="color:#00c853">1W +5.9%</span> ·
+    1M -2.69%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Financials<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.1%</span> · <span style="color:#00c853">1W +4.8%</span> ·
+    1M 0.39%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Real Estate<span style="color:#ff6d6d"> ▼5</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.6%</span> · <span style="color:#00c853">1W +4.0%</span> ·
+    1M 2.51%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Healthcare<span style="color:#ff6d6d"> ▼9</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.3%</span> · <span style="color:#00c853">1W +3.9%</span> ·
+    1M 0.09%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Staples<span style="color:#ff6d6d"> ▼9</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.4%</span> · <span style="color:#00c853">1W +2.5%</span> ·
+    1M 5.1%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Utilities<span style="color:#ff6d6d"> ▼5</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.3%</span> · <span style="color:#00c853">1W +2.4%</span> ·
+    1M 1.37%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Energy<span style="color:#ff6d6d"> ▼3</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.3%</span> · <span style="color:#00c853">1W +1.9%</span> ·
+    1M -10.25%</div>
+</div></div>
+  </details>
+</div>
+
+
+<div class="filter-bar">
+  <button class="filt active" onclick="filterCards('all',this)">All (1)</button>
+  <button class="filt" onclick="filterCards('buy',this)">🟢 Buy Now (0)</button>
+  <button class="filt" onclick="filterCards('wait',this)">⏳ Wait (1)</button>
+  <button class="filt" onclick="filterCards('watch',this)">🟡 Watch (0)</button>
+  <button class="filt" onclick="filterCards('avoid',this)">🔴 Avoid (0)</button>
+  <button class="filt" onclick="filterCards('high',this)">⭐ High Conv. (0)</button>
+</div>
+<div class="section" style="padding-top:10px">
+  <div class="section-title"><span id="stock-count">1 stocks</span> — tap to expand</div>
+  
+<details class="stock-card"
+  data-action="WAIT — REGIME"
+  data-conviction="MEDIUM">
+  <summary>
+    <div class="card-top">
+      <span class="rank-num">#1</span>
+      <span class="tk">ABNB</span>
+      <span class="co-name">Airbnb, Inc.</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-wait">WAIT — REGIME</span>
+      <span class="badge b-medium">MEDIUM</span>
+    </div>
+    
+<div class="score-chips">
+  <span class="chip">Tech <b>27.8/40</b></span>
+  <span class="chip">Fund <b>26.3/40</b></span>
+  <span class='chip'>Score <b>54.1/80</b></span>
+</div>
+    <div class="setup-line">📐 reclaimed EMA20 today, holding above</div><div class="setup-line" style="color:#666">🧲 VCP 1/3 · 10d range 12.8% · ATR 112% of 50d · vol 99% of 50d</div>
+    <div class="rationale">Airbnb shows strong relative strength (RS 84.4) and a valid technical setup with the reclaim of the EMA20, indicating potential for a new uptrend. However, the broader market is in a downtrend, which significantly increases the risk of a failed breakout and limits the macro tailwind for consumer cyclicals.</div>
+  </summary>
+  <div class="card-body">
+    
+<div class="meta-grid">
+  <div class="meta-item"><div class="meta-label">Price</div><div class="meta-val">$179.16</div></div>
+  <div class="meta-item"><div class="meta-label">RS Rank</div><div class="meta-val">84.4</div></div>
+  <div class="meta-item"><div class="meta-label">EPS Gr.</div><div class="meta-val">43.0%</div></div>
+  <div class="meta-item"><div class="meta-label">Rev Gr.</div><div class="meta-val">18.9%</div></div>
+  <div class="meta-item"><div class="meta-label">% off Hi</div><div class="meta-val">-9.5%</div></div>
+  <div class="meta-item"><div class="meta-label">Sector</div><div class="meta-val" style="font-size:10px">Consumer Cyclical</div></div>
+</div>
+    <div class="risk-line">⚠ Market-wide downtrend causing a failed breakout and reversion to lower price levels.</div>
+    <div class="case-section case-bull">
+      <div class="case-label">📋 Bull Case</div>
+      <div class="case-text">**RESEARCH NOTE: ABNB (Airbnb, Inc.)**<br>**Date:** May 24, 2024 (Simulated current date based on context)<br>**Analyst:** Senior Fundamentals<br>**Methodology:** Minervini SEPA (Specific Entry Point Analysis)<br><br>### 1. BUSINESS QUALITY<br>*   **Core Operation:** Global marketplace infrastructure connecting hosts and guests for stays, experiences, and services. It is a pure-play commission model (takes a cut of bookings), not an asset-heavy operator.<br>*   **Competitive Advantage:** Massive network effects. The value of the platform increases as both hosts (supply) and guests (demand) increase. It has effectively replaced the traditional travel agent and hotel reservation system for the individual traveler segment.<br>*   **Quality Metrics:**<br>    *   **Capital Efficiency:** Exceptional. No physical inventory to maintain.<br>    *   **Pricing Power:** Demonstrated by the ability to raise fees (host/guest fee splits) without significant churn.<br>    *   **Brand Moat:** &quot;Airbnb&quot; is a category-defining brand, similar to how &quot;Google&quot; represents search.<br><br>### 2. EARNINGS QUALITY<br>*   **EPS Trajectory:** Strong acceleration. YoY EPS growth of **43.0%** significantly outpaces revenue growth, indicating operating leverage.<br>*   **Margin Expansion:** Operating margin at **22.5%** and Profit margin at **23.0%**. This is a cash-flow machine.<br>*   **Quality of Earnings:**<br>    *   **High Gross Margin (83.1%):** Typical for software/marketplace models.<br>    *   **Free Cash Flow (FCF) Conversion:** FCF of ~$3.25B against a net income profile that is expanding. This suggests earnings are backed by real cash, not just accounting adjustments.<br>    *   **Debt Profile:** Debt/Equity of 27% is manageably low for a company of this scale. Current Ratio of 1.73 indicates strong liquidity.<br><br>### 3. REVENUE ACCELERATION<br>*   **Growth Rate:** Revenue growth is **18.9%** YoY.<br>*   **Trend:** While 18.9% is a healthy double-digit growth rate, it is *slower* than the EPS growth (43%). This is **positive** for a Minervini-style portfolio because it shows the company is maturing from top-line growth to bottom-line profit expansion.<br>*   **Drivers:**<br>    *   **International Expansion:** Continued penetration in emerging markets.<br>    *   **Length of Stay (LOS):** Increasing night demand.<br>    *   **New Categories:** Experiences and services (day trips, local activities) providing new revenue streams.<br>    *   *Note:* 18.9% is the &quot;baseline&quot; growth required to justify the current multiple. We need to watch if this accelerates toward 20%+ in the next quarter (74 days away).<br><br>### 4. COMPETITIVE MOAT<br>*   **Network Effects (Primary):** The two-sided network effect is the deepest moat in consumer internet. It is extremely difficult for a competitor to bootstrap both the host supply and guest demand simultaneously.<br>*   **Switching Costs:** Low for users, but high for *hosts*. Hosts build their entire business identity, reviews, and superhost status on the platform. Migrating a host base is prohibitively expensive for a rival (e.g., Booking.com, Vrbo).<br>*   **Brand Trust:** In the hospitality sector, trust is paramount. Airbnb has successfully established itself as a safe, insured, and reviewed alternative to renting from an unknown individual.<br>*   **Barriers to Entry:** High. Requires massive capital for global infrastructure, legal compliance in 190+ countries, and liquidity to meet user expectations.<br><br>### 5. INDUSTRY TAILWINDS<br>*   **Macro Climate:** The travel sector is rebounding strongly, assisted by easing oil prices (referenced in recent IBD coverage of travel stocks like Viking). This lowers input costs for consumers, potentially driving higher discretionary spending on travel.<br>*   **Consumer Behavior Shift:** The &quot;bleisure&quot; (business + leisure) and &quot;long-term stay&quot; trends remain intact. Post-pandemic, travelers prefer flexible accommodations over rigid hotel models.<br>*   **Recent News Context:**<br>    *   **Motley Fool (6.4h ago):** Highlights that while the stock has been a &quot;disappointment&quot; over 5 years, the *business* has doubled. This suggests the market is currently pricing in perfection or is overly cautious about cyclicality. The gap between business growth and stock performance creates a potential mean-reversion opportunity if sentiment shifts.<br>    *   **Fortune (65.9h ago):** CEO Brian Chesky’s comments on being a &quot;control freak&quot; (inspired by Steve Jobs) signal a management focus on operational excellence and product discipline. This is a positive signal for execution quality, suggesting they are tightening the ship to drive efficiency.<br><br>### 6. MANAGEMENT EXECUTION<br>*   **Track Record:** Brian Chesky and co-founders have navigated the company from a startup to a $100B+ market cap with consistent profitability.<br>*   **Capital Allocation:**<br>    *   **Buybacks:** Aggressive share repurchase programs have reduced share count, boosting EPS.<br>    *   **Dividends:** No dividend, but FCF is returned via buybacks.<br>*   **Guidance History:** Generally conservative. Management has a history of beating estimates, which supports the &quot;earnings surprise&quot; component of SEPA.<br>*   **Institutional Sponsorship:** **92.4%** institutional ownership. This is a critical SEPA criterion. The stock is held by top-tier funds, ensuring liquidity and interest in the name.<br><br>### 7. VALUATION<br>*   **Forward P/E:** **28.2x**.<br>*   **PEG Ratio:** **3.72**.<br>    *   *Analysis:* A PEG &gt; 1.0 is generally considered expensive. A PEG of 3.72 is **very high**. This implies the market is pricing in sustained high growth (20%+) for many years.<br>    *   *Minervini View:* Minervini often buys stocks with PEGs &gt; 1 if the earnings are accelerating and the stock is in a Stage 2 uptrend. However, 3.72 is a stretch. The valuation is only justified if EPS growth continues to accelerate above 20%.<br>*   **Price/Sales:** 7.67x. High, but typical for high-margin software/marketplace leaders.<br>*   **RS Rank:** **84.4**. This is a **critical positive**. The stock is outperforming 84% of the market. In SEPA, Relative Strength is the most important indicator of leadership. Even if valuation is rich, stocks with high RS Rank tend to run for extended periods.<br>*  </div>
+    </div>
+    <div class="case-section case-bear">
+      <div class="case-label">🔴 Bear Case</div>
+      <div class="case-text">**PORTFOLIO RISK REVIEW: ABNB (Airbnb, Inc.)**<br>**DATE:** May 24, 2024<br>**REVIEWER:** Senior Portfolio Manager<br>**STATUS:** **CHALLENGED**<br><br>You’ve brought me a &quot;Minervini SEPA&quot; note on Airbnb. Let me be clear: Minervini’s framework is a technical momentum overlay, not a fundamental defense against business model decay. Relying on an RS Rank of 84 while ignoring structural headwinds in your addressable market size is a recipe for catching a falling knife disguised as a leader. This note is full of survivorship bias and ignores the specific &quot;hair on the chest&quot; risks that apply to a platform whose core product is regulated by local governments worldwide.<br><br>Here is where your thesis bleeds out.<br><br>### 1. ACCOUNTING RED FLAGS: The &quot;Quality&quot; Illusion<br>You cite an 83.1% gross margin and superior liquidity (Current Ratio 1.73) as proof of a &quot;cash-flow machine.&quot; This is superficial.<br>*   **The Receivables Trap:** While not explicitly detailed in your quality metrics, marketplace models like ABNB often see a lag in revenue recognition vs. cash collection in high-inflation environments. If bookings are slowing in Europe (EBITDA pressure) while US bookings hold, the receivables ratio often spikes before revenue declines.<br>*   **Share Buyback Subsidized EPS:** You state EPS growth is 43.0% while revenue is 18.9%. You dismiss this as &quot;operating leverage.&quot; In reality, a significant portion of ABNB’s EPS acceleration comes from aggressive share repurchases. If share buybacks slow down (perhaps due to capital preservation if growth stagnates), that EPS &quot;acceleration&quot; vanishes. You are valuing this stock on *buyback-enhanced* earnings, not organic profitability. Strip out the buyback impact, and that EPS growth looks much more like 20%, not 43%.<br><br>### 2. THESIS KILLERS: The Regulatory Guillotine<br>Your note claims &quot;High Barriers to Entry.&quot; I challenge this. The biggest threat to Airbnb is not Booking.com or Vrbo—it is **Paris, Barcelona, Zurich, and Amsterdam**.<br>*   **The Single Event:** If 2-3 major European metros (Airbnb’s highest-yielding markets) implement strict permit-only systems or cap short-term rentals (STRs), Airbnb’s Europe EBITDA margin will collapse.<br>*   **Why it invalidates the bull case:** You argue for &quot;International Expansion&quot; as a driver. But if international expansion triggers a foreign regulatory crackdown, your &quot;Network Effect&quot; moat actually becomes a liability. The moat protects you from competitors, not from the law. If supply in Europe drops by 30%, the network effect for guests in those hubs dies.<br><br>### 3. ASSUMPTION STRESS TEST: The &quot;Bleisure&quot; Mirage<br>You assume the post-pandemic shift to &quot;flexible accommodations&quot; is permanent. I argue it is a *cyclical* artifact of the 2020-2023 travel rebound.<br>*   **The Assumption:** That travelers *prefer* flexible accommodations over rigid hotels.<br>*   **The Reality:** Hotels have been aggressively cutting labor costs to match Airbnb’s pricing. Marriott and Hyatt have streamlined their cost structures. The &quot;price gap&quot; that did the heavy lifting for Airbnb in 2023 has narrowed because hotels passed their inflation costs to consumers *now*, whereas Airbnb hosts (many of whom are individuals with fixed mortgage rates) have more pricing rigidity.<br>*   **Why it’s wrong:** We are entering a period where hotel loyalty programs (points, status) become more attractive than &quot;flexibility&quot; once the novelty of travel resumes. If the demand shifts back to hotels for standard 3-night stays, Airbnb’s revenue base erodes from its core.<br><br>### 4. VALUATION RISK: PEG of 3.72 is a Trap<br>You admit the PEG is 3.72 and call it a &quot;stretch&quot; because &quot;Minervini buys momentum.&quot;<br>*   **The Math:** A PEG &gt; 1 is expensive. A PEG &gt; 3 implies the stock is priced for *superhuman* growth. At 28.2x Forward P/E, the market is pricing in zero execution risk and sustained high double-digit growth for 5+ years.<br>*   **The Kill Level:** If ABNB can only grow low double digits (10-12%) due to market saturation in the STR segment, this stock is worth 15-18x earnings. That is a **40-50% downside** from current levels.<br>*   **Minervini Contradiction:** Minervini Stage 2 stocks usually have momentum, yes, but they also require *earnings* to catch up to price. ABNB is currently leading price action on *sentiment* and *buybacks*. If the next earnings report (74 days away) shows revenue growth decelerating below 15%, the &quot;momentum&quot; breaks, and the valuation compresses violently.<br><br>### 5. COMPETITIVE THREATS: It’s Not Just Vrbo<br>You ignore the **Uber for Hospitality** threat.<br>*   **VRBO (Now part of Expedia Group Expedia Group is optimizing its app experience.** Vrbo is better for family/group travel—a segment Airbnb is ceding as it moves upmarket to individual leisure.<br>*   **The &quot;Experience&quot; Grift:** You cite &quot;Experiences&quot; as a new revenue stream. This is a rounding error. It will never be</div>
+    </div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse ABNB</div>
+  </div>
+</details>
+</div>
+
+<div class="section">
+  <div class="section-title">📅 Upcoming Earnings</div>
+  <div class="earnings-box">
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• MDB</span>
+  <span style="color:#aaa">2026-12-02</span>
+  <span style="color:#ff6d6d;font-size:12px">2d</span>
+</div>
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• SNOW</span>
+  <span style="color:#aaa">2026-12-03</span>
+  <span style="color:#ff6d6d;font-size:12px">3d</span>
+</div>
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• LULU</span>
+  <span style="color:#aaa">2026-12-09</span>
+  <span style="color:#ffd600;font-size:12px">9d</span>
+</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">📈 Pick Track Record</div>
+  <div class="track-card">
+    <div class="track-grid">
+<div class="track-cell"><div class="track-h">1 Week Fwd · 303 picks</div>
+<div class="track-v tr-neg">-1.95% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 41.9% · avg -1.95%</div></div>
+<div class="track-cell"><div class="track-h">1 Month Fwd · 284 picks</div>
+<div class="track-v tr-neg">-5.4% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 34.9% · avg -5.95%</div></div></div>
+    <div class="track-note">Top 5 daily picks tracked forward vs SPY ·
+    78 day(s) of history · builds daily</div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="collapseAll()">▲ Collapse</button>
+
+<div class="footer">
+  HZ Capital Trading Intelligence &nbsp;·&nbsp;
+  2026-11-30 09:56 &nbsp;·&nbsp;
+  Market analysis only — positions &amp; instructions are delivered privately via Telegram. Not financial advice.
+</div>
+
+<script>
+function filterCards(f, btn) {
+  document.querySelectorAll('.filt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('details.stock-card').forEach(function(c) {
+    var show = true;
+    if      (f === 'buy')   show = c.dataset.action === 'BUY NOW';
+    else if (f === 'wait')  show = c.dataset.action.indexOf('WAIT') === 0;
+    else if (f === 'watch') show = c.dataset.action === 'WATCH';
+    else if (f === 'avoid') show = c.dataset.action === 'AVOID';
+    else if (f === 'high')  show = c.dataset.conviction === 'HIGH';
+    c.classList.toggle('hidden', !show);
+  });
+  var v = document.querySelectorAll('details.stock-card:not(.hidden)').length;
+  document.getElementById('stock-count').textContent = v + ' stocks';
+}
+
+/* Close the section this control belongs to and bring its header back into
+   view, so you never lose your place after reading a long note. */
+function closeCard(el) {
+  var d = el.closest('details');
+  if (!d) return;
+  d.open = false;
+  var y = d.getBoundingClientRect().top + window.scrollY - 108;
+  window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+  updateFab();
+}
+
+function collapseAll() {
+  document.querySelectorAll('details[open]').forEach(function (d) { d.open = false; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateFab();
+}
+
+function updateFab() {
+  var f = document.getElementById('fab');
+  if (!f) return;
+  var n = document.querySelectorAll('details[open]').length;
+  f.classList.toggle('show', n > 0);
+  f.textContent = n > 1 ? '▲ Collapse all (' + n + ')' : '▲ Collapse';
+}
+
+/* toggle doesn't bubble — capture phase catches every <details> */
+document.addEventListener('toggle', updateFab, true);
+document.addEventListener('DOMContentLoaded', updateFab);
+</script>
+</body>
+</html>
