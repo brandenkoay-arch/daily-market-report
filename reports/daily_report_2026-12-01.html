@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>HZ Capital — December 01, 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+     background:#0d0d0d;color:#e0e0e0;line-height:1.5;font-size:14px}
+
+/* STICKY HEADER */
+.sticky-header{position:sticky;top:0;z-index:100;background:#111;
+  border-bottom:1px solid #222;padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+.site-title{font-size:13px;font-weight:700;color:#fff}
+.site-sub{font-size:11px;color:#666;margin-top:1px}
+.regime-pill{font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;color:#000;white-space:nowrap}
+
+/* SECTIONS */
+.section{padding:12px 12px 4px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:0.8px;
+  text-transform:uppercase;color:#555;margin-bottom:8px}
+
+/* ALERTS */
+.alert-card{background:#1a0800;border:1px solid #ff6d00;border-radius:10px;
+  padding:12px 14px;margin-bottom:8px}
+.alert-type{font-size:10px;font-weight:700;color:#ff6d00;letter-spacing:0.5px;text-transform:uppercase}
+.alert-ticker{font-size:15px;font-weight:800;color:#ff9d4a;margin:2px 0}
+.alert-msg{font-size:12px;color:#ccc;line-height:1.5}
+
+/* MACRO */
+details.macro-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;
+  overflow:clip;margin-bottom:8px}   /* clip, NOT hidden — hidden breaks sticky */
+details.macro-card > summary{list-style:none;cursor:pointer;padding:13px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+details.macro-card > summary::-webkit-details-marker{display:none}
+details.macro-card > summary::marker{display:none}
+details.macro-card[open] .chevron{transform:rotate(180deg)}
+.macro-title{font-size:14px;font-weight:700;color:#fff}
+.macro-body{padding:12px 14px 14px;font-size:13px;color:#bbb;
+  line-height:1.75;border-top:1px solid #222}
+
+/* SECTOR OVERVIEW */
+.sector-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;overflow:hidden}
+.sector-row{display:flex;align-items:flex-start;gap:10px;
+  padding:9px 14px;border-bottom:1px solid #1e1e1e}
+.sector-row:last-child{border-bottom:none}
+.sector-name{font-size:11px;font-weight:700;color:#777;
+  text-transform:uppercase;letter-spacing:0.3px;
+  min-width:110px;flex-shrink:0;padding-top:2px}
+.sector-chips{display:flex;gap:5px;flex-wrap:wrap}
+.stk-chip{background:#252525;border-radius:4px;padding:2px 8px;
+  font-size:11px;color:#82b1ff;font-weight:700}
+.stk-chip.buy{color:#00c853}
+.stk-chip.watch{color:#ffd600}
+.stk-chip.avoid{color:#ff6d6d}
+
+/* FILTER BAR */
+.filter-bar{position:sticky;top:53px;z-index:99;background:#111;
+  border-bottom:1px solid #1e1e1e;padding:8px 12px;
+  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-top:12px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filt{background:#1e1e1e;border:1px solid #2a2a2a;color:#888;
+  padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;transition:all 0.15s;user-select:none}
+.filt.active{background:#82b1ff;color:#000;border-color:#82b1ff}
+
+/* STOCK CARDS */
+details.stock-card{background:#1a1a1a;border-radius:12px;margin-bottom:9px;
+  overflow:clip;border:1px solid #222}   /* clip, NOT hidden — hidden breaks sticky */
+details.stock-card[open]{border-color:#333}
+details.stock-card > summary{list-style:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;padding:13px 14px}
+details.stock-card > summary::-webkit-details-marker{display:none}
+details.stock-card > summary::marker{display:none}
+details.stock-card[open] .chevron{transform:rotate(180deg)}
+
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rank-num{font-size:15px;font-weight:800;color:#444;min-width:22px}
+.tk{font-size:17px;font-weight:800;color:#82b1ff}
+.co-name{font-size:12px;color:#888;flex:1;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chevron{font-size:10px;color:#555;transition:transform 0.2s;flex-shrink:0}
+
+.badge-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.b-buy{background:#00c853;color:#000}
+.b-watch{background:#ffd600;color:#000}
+.b-wait{background:#ff9d4a;color:#000}
+.b-avoid{background:#d50000;color:#fff}
+.b-dash{background:#2a2a2a;color:#666}
+
+/* TODAY AT A GLANCE */
+.glance-card{background:linear-gradient(135deg,#141a26,#101418);border:1px solid #2a3550;
+  border-radius:12px;padding:14px;margin-bottom:8px}
+.glance-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.glance-stat{background:#1a2230;border-radius:8px;padding:7px 12px;flex:1;min-width:90px}
+.glance-label{font-size:9px;color:#5a6a8a;text-transform:uppercase;letter-spacing:0.5px}
+.glance-val{font-size:14px;font-weight:800;color:#e8eeff;margin-top:2px}
+.glance-line{font-size:12px;color:#9ab;line-height:1.6}
+.glance-line b{color:#82b1ff}
+.delta-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;
+  padding:1px 7px;margin:1px 3px 1px 0}
+.d-new{background:rgba(0,200,83,0.15);color:#00c853;border:1px solid rgba(0,200,83,0.35)}
+.d-drop{background:rgba(213,0,0,0.12);color:#ff6d6d;border:1px solid rgba(213,0,0,0.3)}
+.setup-line{font-size:11px;color:#4dd0a5;padding-top:4px}
+
+/* TRACK RECORD */
+.track-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:12px 14px}
+.track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.track-cell{background:#1e1e1e;border-radius:8px;padding:8px 10px}
+.track-h{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.track-v{font-size:15px;font-weight:800;margin-top:2px}
+.tr-pos{color:#00c853}.tr-neg{color:#ff6d6d}.tr-neu{color:#bbb}
+.track-note{font-size:11px;color:#555;margin-top:8px;line-height:1.5}
+.b-high{background:rgba(130,177,255,0.15);color:#82b1ff;border:1px solid rgba(130,177,255,0.3)}
+.b-medium{background:rgba(255,214,0,0.1);color:#ffd600;border:1px solid rgba(255,214,0,0.25)}
+.b-low{background:rgba(255,109,0,0.1);color:#ff6d00;border:1px solid rgba(255,109,0,0.25)}
+
+.score-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:#252525;border-radius:4px;padding:2px 7px;font-size:11px;color:#666}
+.chip b{color:#bbb}
+.rationale{font-size:12px;color:#666;line-height:1.5;padding-top:6px;border-top:1px solid #222}
+
+/* CARD BODY */
+.card-body{border-top:1px solid #222}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:10px 12px;background:#141414}
+.meta-item{background:#1e1e1e;border-radius:6px;padding:6px 8px}
+.meta-label{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.meta-val{font-size:13px;font-weight:700;color:#ddd;margin-top:1px}
+.case-section{padding:12px 14px}
+.case-section+.case-section{border-top:1px solid #1e1e1e}
+.case-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+.case-bull .case-label{color:#00c853}
+.case-bear .case-label{color:#ff6d6d}
+.case-text{font-size:13px;line-height:1.75;color:#bbb}
+.risk-line{font-size:12px;color:#ff9d4a;padding:6px 14px 0}
+
+/* EARNINGS */
+.earnings-box{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:10px 14px}
+.earnings-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #1e1e1e;font-size:13px}
+.earnings-row:last-child{border-bottom:none}
+.no-items{color:#555;font-size:13px;padding:8px 0}
+
+/* FOOTER */
+.footer{text-align:center;font-size:11px;color:#333;padding:20px 14px 40px}
+
+/* ── EXPAND / COLLAPSE ERGONOMICS ──────────────────────────────────────
+   Long research notes used to be collapsible only from the very top, so
+   you had to scroll back up to close one. Three fixes:
+   1. the card's own header sticks below the toolbars while it is open,
+      so the collapse control is always one tap away while reading;
+   2. a matching collapse bar sits at the END of every long section;
+   3. a floating "collapse all" appears whenever anything is open.        */
+details.stock-card[open] > summary{position:sticky;top:98px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55);padding:9px 14px}
+/* While open the pinned header must stay SMALL — the teaser rows (scores,
+   setup, rationale) are redundant once the full body is on screen. */
+details.stock-card[open] > summary .score-chips,
+details.stock-card[open] > summary .setup-line,
+details.stock-card[open] > summary .rationale{display:none}
+details.stock-card[open] > summary .card-top{margin-bottom:4px}
+details.stock-card[open] > summary .badge-row{margin-bottom:0}
+details.macro-card[open] > summary{position:sticky;top:53px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55)}
+.collapse-bar{display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 14px;background:#151515;border-top:1px solid #262626;
+  color:#82b1ff;font-size:12px;font-weight:700;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.collapse-bar:active{background:#202020}
+.fab{position:fixed;right:14px;bottom:18px;z-index:300;background:#82b1ff;color:#000;
+  border:none;border-radius:24px;padding:14px 18px;font-size:12px;font-weight:800;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);cursor:pointer;display:none}   /* >=44px tap target */
+.fab.show{display:block}
+
+/* DESKTOP */
+@media(min-width:700px){
+  body{max-width:900px;margin:0 auto}
+  .filter-bar{top:57px}
+  .meta-grid{grid-template-columns:repeat(6,1fr)}
+  details.stock-card[open] > summary{top:102px}   /* clears the taller desktop toolbars */
+}
+@media(min-width:1100px){body{max-width:1100px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div>
+    <div class="site-title">HZ Capital</div>
+    <div class="site-sub">December 01, 2026</div>
+  </div>
+  <div class="regime-pill" style="background:#ff6d00">RALLY ATTEMPT</div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">⚡ Today in 30 Seconds</div>
+  <div class="glance-card">
+    <div class="glance-row">
+      <div class="glance-stat"><div class="glance-label">Regime</div><div class="glance-val" style="color:#ff6d00">RALLY ATTEMPT</div></div>
+      <div class="glance-stat"><div class="glance-label">Buy Setups</div><div class="glance-val">0</div></div>
+      <div class="glance-stat"><div class="glance-label">Wait</div><div class="glance-val">1</div></div>
+      <div class="glance-stat"><div class="glance-label">Watch</div><div class="glance-val">0</div></div>
+    </div>
+    <div class="glance-line">🏆 #1 pick: <b>URI</b> <span class="badge b-wait">WAIT — REGIME</span> reclaimed EMA20 today, holding above</div><div class="glance-line">Δ vs 2026-11-30: <span class="delta-chip d-new">+ URI</span><span class="delta-chip d-drop">− ABNB</span></div><div class="glance-line">📅 Event radar: <b>Jobs report (NFP)</b> in 3d · <b>FOMC rate decision</b> in 8d · <b>CPI release</b> in 9d</div><div class="glance-line" style="color:#667">🕐 Prices as of last US close: <b>2026-11-30</b></div>
+  </div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">📊 Macro Analysis</div>
+  <details class="macro-card" open>
+    <summary>
+      <span class="macro-title">🌍 RALLY ATTEMPT</span>
+      <span class="chevron">▼</span>
+    </summary>
+    <div class="macro-body"># MACRO BRIEFING: 2026-12-01<br><br>### 1. WHAT CHANGED SINCE YESTERDAY<br>The regime has officially shifted from **MARKET IN DOWNTREND** (Nov 30) to **RALLY ATTEMPT**. The catalyst is a decisive breadth improvement led by a **SOXX 1D gain of +2.86%** and **AR.K Innovations (ARKK) soaring +3.18%**. While SPY struggled to hold its gains (1D +0.63%), the high-beta leadership change is the critical signal. Per CNBC headlines from early this morning, futures are rising after the S&amp;P 500 posted its *third straight monthly loss*, suggesting the market is attempting a technical bottoming pattern (&quot;Santa January&quot;) kickoff rather than just selling off. The VIX drop of -7.77% to 21.96 confirms the panic premium is deflating.<br><br>### 2. MARKET REGIME ASSESSMENT<br>This is a fragile, high-volatility rally attempt. The 1-day strength in Semis and Growth (QQQ 1D +1.10%) against a backdrop of negative 1-month performance (SOXX 1M -12.25%) indicates a &quot;short cover&quot; bounce rather than fresh institutional accumulation. The 10Y Yield softening to 4.92% (-0.26%) provides immediate relief to rate-sensitive growth assets, but SPY remains below its 50DMA, meaning the trend is broken until that filter is reclaimed. We are in a &quot;test&quot; phase: if SOXX does not hold above its 20-day MA by end-of-day, this rally attempt fails.<br><br>### 3. SECTOR LEADERSHIP<br>*   **Leading (1D):** **Communication Services (XLC +1.99%)** and **Semiconductors (SOXX +2.86%)** are leading the reopening of risk appetite. **ARKK +3.18%** confirms the &quot;revenge trade&quot; is back on, targeting deep-value/loss-making AI plays.<br>*   **Lagging (1D):** **Consumer Staples (XLP -1.59%)** and **Financials (XLF -0.51%)** are bleeding, indicating money is rotating *out* of defensives and *into* cyclicals.<br>*   **Rotation Note:** The 1W data shows **Real Estate (XLRE +3.96%)** and **Materials (XLB +3.89%)** have been quietly outperforming, suggesting the rally is broadening beyond just tech. This is a healthier sign than a pure &quot;Nvidia-led&quot; spike.<br><br>### 4. NEWS-DRIVEN RISKS &amp; CATALYSTS<br>1.  **AI Computing Race:** *Amazon unveils AI-powered word processor, spreadsheet apps to challenge Microsoft* (CNBC, 2.2h ago). This is a direct competitive threat to MSFT’s core product margins. While bullish for AZN, it forces a re-rating of the &quot;AI moat&quot; narrative. Watch MSFT and CRM for intraday volatility, but this long-term innovation risk is being discounted in the current rally.<br>2.  **Cybersecurity Spike:** *Has AI cracked digital encryption? Cybersecurity stocks are soaring* (MarketWatch, 4.0h ago). This headline is driving specific momentum plays (CrowdStrike, etc.). For a Minervini-style portfolio, this is a classic &quot;pattern break&quot; catalyst in a defensive sector. If the &quot;encryption crack&quot; narrative persists, this is a new theme to watch for Stage 1 transitions.<br>3.  **Geopolitical Trade Risk:** *U.S. warns new Chinese rules pose &#x27;heightened risks&#x27; for businesses* (CNBC, 3.8h ago). With China tightening outbound investment (CNBC, 0.7h ago), the trade war is escalating. This creates a persistent headwind for XLK/XLC multipliers if tariffs on semis or cloud infrastructure are proposed. *Key Catalyst:* **FOMC Rate Decision (Dec 09)** and **CPI (Dec 10)** will determine if the Fed cuts in the face of this inflationary risk; if yields stay &gt;4.9%, the rally stalls.<br><br>### 5. GROWTH STOCK ENVIRONMENT<br>**Neutral to Slightly Cautious.** The growth environment is improving *technically* (yields down, VIX down, ARKK up) but *fundamentally fragile* (3 straight monthly losses). The best time to buy growth is now *only* if you are strict on entry</div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse macro analysis</div>
+  </details>
+</div>
+
+<div class="section">
+  <div class="section-title">🏭 Industry Overview</div>
+  <div class="sector-card">
+<div class="sector-row">
+  <div class="sector-name">Industrials <span style="font-size:10px;color:#666">· <span style="color:#00c853">1D +0.8%</span> · <span style="color:#00c853">1W +2.8%</span></span></div>
+  <div class="sector-chips"><span class="stk-chip ">URI</span></div>
+</div></div>
+  
+  <details class="macro-card" style="margin-top:8px">
+    <summary><span class="macro-title" style="font-size:13px">📊 Sector rotation leaderboard (1-week momentum)</span><span class="chevron">▼</span></summary>
+    <div style="border-top:1px solid #222">
+<div class="sector-row">
+  <div class="sector-name">ARK Innovation<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +3.2%</span> · <span style="color:#00c853">1W +8.2%</span> ·
+    1M -19.16%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Communication Svcs<span style="color:#00c853"> ▲4</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.0%</span> · <span style="color:#00c853">1W +7.5%</span> ·
+    1M 6.2%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Real Estate<span style="color:#00c853"> ▲7</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.6%</span> · <span style="color:#00c853">1W +4.0%</span> ·
+    1M 2.51%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Energy<span style="color:#00c853"> ▲10</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.9%</span> · <span style="color:#00c853">1W +3.9%</span> ·
+    1M -11.14%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Small Cap Growth<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.5%</span> · <span style="color:#00c853">1W +3.9%</span> ·
+    1M -1.11%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Materials<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.6%</span> · <span style="color:#00c853">1W +3.9%</span> ·
+    1M -1.71%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Disc</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.3%</span> · <span style="color:#00c853">1W +2.9%</span> ·
+    1M 4.26%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Industrials</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.8%</span> · <span style="color:#00c853">1W +2.8%</span> ·
+    1M -0.27%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Financials</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.5%</span> · <span style="color:#00c853">1W +2.2%</span> ·
+    1M 0.64%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Healthcare<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.5%</span> · <span style="color:#00c853">1W +2.2%</span> ·
+    1M -0.85%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Staples<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.6%</span> · <span style="color:#00c853">1W +0.9%</span> ·
+    1M 2.0%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Utilities<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.4%</span> · <span style="color:#00c853">1W +0.6%</span> ·
+    1M 0.3%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Technology<span style="color:#ff6d6d"> ▼8</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.1%</span> · <span style="color:#ff6d6d">1W -0.3%</span> ·
+    1M -9.84%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Semiconductors<span style="color:#ff6d6d"> ▼13</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +2.9%</span> · <span style="color:#ff6d6d">1W -1.6%</span> ·
+    1M -12.25%</div>
+</div></div>
+  </details>
+</div>
+
+
+<div class="filter-bar">
+  <button class="filt active" onclick="filterCards('all',this)">All (1)</button>
+  <button class="filt" onclick="filterCards('buy',this)">🟢 Buy Now (0)</button>
+  <button class="filt" onclick="filterCards('wait',this)">⏳ Wait (1)</button>
+  <button class="filt" onclick="filterCards('watch',this)">🟡 Watch (0)</button>
+  <button class="filt" onclick="filterCards('avoid',this)">🔴 Avoid (0)</button>
+  <button class="filt" onclick="filterCards('high',this)">⭐ High Conv. (0)</button>
+</div>
+<div class="section" style="padding-top:10px">
+  <div class="section-title"><span id="stock-count">1 stocks</span> — tap to expand</div>
+  
+<details class="stock-card"
+  data-action="WAIT — REGIME"
+  data-conviction="MEDIUM">
+  <summary>
+    <div class="card-top">
+      <span class="rank-num">#1</span>
+      <span class="tk">URI</span>
+      <span class="co-name">United Rentals, Inc.</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-wait">WAIT — REGIME</span>
+      <span class="badge b-medium">MEDIUM</span>
+    </div>
+    
+<div class="score-chips">
+  <span class="chip">Tech <b>23.1/40</b></span>
+  <span class="chip">Fund <b>25.9/40</b></span>
+  <span class='chip'>Score <b>49.0/80</b></span>
+</div>
+    <div class="setup-line">📐 reclaimed EMA20 today, holding above</div><div class="setup-line" style="color:#666">🧲 VCP 1/3 · 10d range 14.1% · ATR 120% of 50d · vol 109% of 50d</div>
+    <div class="rationale">Rule-based score (AI ranking unavailable)</div>
+  </summary>
+  <div class="card-body">
+    
+<div class="meta-grid">
+  <div class="meta-item"><div class="meta-label">Price</div><div class="meta-val">$1079.76</div></div>
+  <div class="meta-item"><div class="meta-label">RS Rank</div><div class="meta-val">79.3</div></div>
+  <div class="meta-item"><div class="meta-label">EPS Gr.</div><div class="meta-val">32.9%</div></div>
+  <div class="meta-item"><div class="meta-label">Rev Gr.</div><div class="meta-val">15.7%</div></div>
+  <div class="meta-item"><div class="meta-label">% off Hi</div><div class="meta-val">-10.0%</div></div>
+  <div class="meta-item"><div class="meta-label">Sector</div><div class="meta-val" style="font-size:10px">Industrials</div></div>
+</div>
+    <div class="risk-line">⚠ Review manually</div>
+    <div class="case-section case-bull">
+      <div class="case-label">📋 Bull Case</div>
+      <div class="case-text">**RESEARCH NOTE: United Rentals, Inc. (URI)**<br>**Date:** October 26, 2023 (Contextualized to current screening data)<br>**Analyst:** Senior Fundamental Research (SEPA Framework)<br><br>### 1. BUSINESS QUALITY<br>United Rentals is the dominant leader in the North American and global equipment rental industry. It operates as a pure-play equipment rental company, focusing on short-term and long-term rentals of construction and industrial equipment.<br>*   **Scale Advantage:** With over 3,600 equipment locations and a fleet valued in the tens of billions, URI benefits from massive economies of scale in procurement, logistics, and maintenance.<br>*   **Asset Repositioning:** The company utilizes sophisticated proprietary technology to reposition assets to high-demand geographies, maximizing utilization rates (currently estimated near 70-75% for heavy equipment).<br>*   **Dual Segment Strength:**<br>    *   *General Rentals:* High utilization of aerials, earthmoving, and light tools.<br>    *   *Specialty:* Trench safety and specialized engineering, offering higher margins and stickier client relationships.<br><br>### 2. EARNINGS QUALITY<br>The company demonstrates elite profitability metrics, indicative of a high-quality operational engine.<br>*   **EPS Acceleration:** YoY EPS growth of **32.9%** significantly outpaces revenue growth of **15.7%**, suggesting strong operating leverage and effective expense management.<br>*   **Return on Equity (ROE):** A robust **30.6% ROE** is exceptional for an industrial asset-heavy business, driven by high operational efficiency.<br>*   **Margins:** Operating margin of **26.3%** and Profit margin of **16.3%** indicate strong pricing power and cost control. Note: Free Cash Flow (FCF) of ~$2.1B is substantial, though lags net income due to the capital-intensive nature of fleet replenishment.<br>*   **Quality of Earnings:** No significant one-time items flagged. Growth is driven by recurring rental revenue.<br><br>### 3. REVENUE ACCELERATION<br>Revenue is growing, but the acceleration is driven more by unit growth and pricing than volume spikes alone.<br>*   **Growth Rate:** **15.7%** revenue growth is healthy, well above the GDP growth rate.<br>*   **Drivers:**<br>    *   **Fleet Replenishment:** Aggressive capex cycle to replace aging units with fuel-efficient, electric, or higher-capacity machines.<br>    *   **Pricing Power:** Ability to pass through fuel and maintenance costs to customers, aided by tight supply chains in specialized equipment.<br>    *   **Strategic M&amp;A:** Recent acquisitions (referenced in news) contribute to organic top-line expansion.<br>*   **Trend:** The stock has climbed **17% in 6 months**, reflecting market confidence in continued growth, though it has pulled back 4.6% since the last earnings report, suggesting some short-term consolidation.<br><br>### 4. COMPETITIVE MOAT<br>URI possesses a wide, durable moat based on scale and network effects.<br>*   **Scale &amp; Network Density:** The sheer density of locations ensures local coverage competitors cannot match, reducing customer logistics costs.<br>*   **Switching Costs:** Large contractors rely on URI for availability and reliability; switching to a smaller competitor risks project delays.<br>*   **Technology Moat:** Proprietary software for fleet management and predictive maintenance creates a data-driven advantage in optimization.<br>*   **Barriers to Entry:** The capital intensity of the business (billions in fleet value) and long-standing relationships with OEMs (Original Equipment Manufacturers) deter new entrants.<br><br>### 5. INDUSTRY TAILWINDS<br>The equipment rental sector is positioned to benefit from structural macroeconomic tailwinds.<br>*   **Infrastructure Spending:** Sustained government and private investment in infrastructure (broadband, electric grid, defense) drives demand for heavy equipment.<br>*   **Competitive Landscape:** URI is compared favorably against Quanta Services (PWR) and Herc Holdings (HRI). While PWR is a service contractor, URI benefits from the actual execution of those projects. Recent news highlights URI’s outperformance context within the construction sector, suggesting relative strength.<br>*   **Cyclical Position:** The stock is currently **-10.0% off its 52-week high**, suggesting it is consolidating after a strong run-up rather than in a breakout phase. This may present an entry point if fundamentals remain intact.<br>*   **Demand Signals:** Rising equipment rental demand is explicitly cited in recent comparative analysis (HRI vs. URI), indicating the sector is not in a trough.<br><br>### 6. MANAGEMENT EXECUTION<br>Management has a proven track record of compounding value.<br>*   **Capital Allocation:** Consistent history of returning excess cash to shareholders via dividends and buybacks. FCF of $2.1B supports this.<br>*   **Target Adoption:** Analyst target price averages **$1,298**, implying ~20% upside from the current price of $1,079.76, reflecting confidence in management’s execution.<br>*   **Guidance:** Recent pullback since earnings (4.6% drop) may signal slight caution in near-term guidance or market-wide risk aversion, but long-term operational metrics remain strong.<br><br>### 7. VALUATION<br>The valuation is reasonable relative to growth trajectory.<br>*   **Forward P/E:** **17.4x** is not expensive for a company with 32.9% EPS growth.<br>*   **PEG Ratio:** **1.0** is ideal; the stock is priced fairly for its earnings growth rate.<br>*   **Price/Sales:** **3.8x** is high but justified by high margins (26.3% operating).<br>*   **Technical Position:** Trading at **$1,079.76**, the stock is above its MA50 ($1,074), MA150 ($1,052), and MA200 ($988). This is a **Stage 2 uptrend** with a minor pullback. The RS Rank of **79.3** is decent but not elite (70-80 range is watchable, &gt;80 is preferred). The -10% drawdown from high suggests a potential entry zone if it holds above MA150.<br><br>### 8. KEY RISKS<br>*   **Macroeconomic Sensitivity:** As a cyclical industrial, URI is highly sensitive to interest rate hikes and economic slowdown. A recession in construction would directly hit utilization rates.<br>*   ** Debt Levels:** **Debt/Equity of 163.7%** is high. While FCF is strong ($2.1B), rising interest rates increase servicing costs. Current Ratio of **0.796** indicates working capital is tight, typical for rental but risky in a liquidity crunch.<br>*   **Competition &amp; Pricing Pressure:** Recent news comparing URI with HRI highlights potential margin pressure if competitors invest in</div>
+    </div>
+    <div class="case-section case-bear">
+      <div class="case-label">🔴 Bear Case</div>
+      <div class="case-text">ERROR: Groq API call failed — Error code: 429 - {&#x27;error&#x27;: {&#x27;message&#x27;: &quot;Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv8fr6hse5wajyrsa4dwad83` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1200. The request&#x27;s expected output tokens exceed the enforced limit; reduce max_tokens (or the request&#x27;s expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing&quot;, &#x27;type&#x27;: &#x27;tokens&#x27;, &#x27;code&#x27;: &#x27;rate_limit_exceeded&#x27;}}</div>
+    </div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse URI</div>
+  </div>
+</details>
+</div>
+
+<div class="section">
+  <div class="section-title">📅 Upcoming Earnings</div>
+  <div class="earnings-box">
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• MDB</span>
+  <span style="color:#aaa">2026-12-02</span>
+  <span style="color:#ff6d6d;font-size:12px">1d</span>
+</div>
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• SNOW</span>
+  <span style="color:#aaa">2026-12-03</span>
+  <span style="color:#ff6d6d;font-size:12px">2d</span>
+</div>
+<div class="earnings-row">
+  <span style="color:#82b1ff;font-weight:700">• LULU</span>
+  <span style="color:#aaa">2026-12-09</span>
+  <span style="color:#ffd600;font-size:12px">8d</span>
+</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">📈 Pick Track Record</div>
+  <div class="track-card">
+    <div class="track-grid">
+<div class="track-cell"><div class="track-h">1 Week Fwd · 303 picks</div>
+<div class="track-v tr-neg">-1.95% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 41.9% · avg -1.95%</div></div>
+<div class="track-cell"><div class="track-h">1 Month Fwd · 287 picks</div>
+<div class="track-v tr-neu">nan% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 34.5% · avg nan%</div></div></div>
+    <div class="track-note">Top 5 daily picks tracked forward vs SPY ·
+    79 day(s) of history · builds daily</div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="collapseAll()">▲ Collapse</button>
+
+<div class="footer">
+  HZ Capital Trading Intelligence &nbsp;·&nbsp;
+  2026-12-01 09:57 &nbsp;·&nbsp;
+  Market analysis only — positions &amp; instructions are delivered privately via Telegram. Not financial advice.
+</div>
+
+<script>
+function filterCards(f, btn) {
+  document.querySelectorAll('.filt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('details.stock-card').forEach(function(c) {
+    var show = true;
+    if      (f === 'buy')   show = c.dataset.action === 'BUY NOW';
+    else if (f === 'wait')  show = c.dataset.action.indexOf('WAIT') === 0;
+    else if (f === 'watch') show = c.dataset.action === 'WATCH';
+    else if (f === 'avoid') show = c.dataset.action === 'AVOID';
+    else if (f === 'high')  show = c.dataset.conviction === 'HIGH';
+    c.classList.toggle('hidden', !show);
+  });
+  var v = document.querySelectorAll('details.stock-card:not(.hidden)').length;
+  document.getElementById('stock-count').textContent = v + ' stocks';
+}
+
+/* Close the section this control belongs to and bring its header back into
+   view, so you never lose your place after reading a long note. */
+function closeCard(el) {
+  var d = el.closest('details');
+  if (!d) return;
+  d.open = false;
+  var y = d.getBoundingClientRect().top + window.scrollY - 108;
+  window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+  updateFab();
+}
+
+function collapseAll() {
+  document.querySelectorAll('details[open]').forEach(function (d) { d.open = false; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateFab();
+}
+
+function updateFab() {
+  var f = document.getElementById('fab');
+  if (!f) return;
+  var n = document.querySelectorAll('details[open]').length;
+  f.classList.toggle('show', n > 0);
+  f.textContent = n > 1 ? '▲ Collapse all (' + n + ')' : '▲ Collapse';
+}
+
+/* toggle doesn't bubble — capture phase catches every <details> */
+document.addEventListener('toggle', updateFab, true);
+document.addEventListener('DOMContentLoaded', updateFab);
+</script>
+</body>
+</html>
