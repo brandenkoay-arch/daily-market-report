@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>HZ Capital — December 11, 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+     background:#0d0d0d;color:#e0e0e0;line-height:1.5;font-size:14px}
+
+/* STICKY HEADER */
+.sticky-header{position:sticky;top:0;z-index:100;background:#111;
+  border-bottom:1px solid #222;padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+.site-title{font-size:13px;font-weight:700;color:#fff}
+.site-sub{font-size:11px;color:#666;margin-top:1px}
+.regime-pill{font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;color:#000;white-space:nowrap}
+
+/* SECTIONS */
+.section{padding:12px 12px 4px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:0.8px;
+  text-transform:uppercase;color:#555;margin-bottom:8px}
+
+/* ALERTS */
+.alert-card{background:#1a0800;border:1px solid #ff6d00;border-radius:10px;
+  padding:12px 14px;margin-bottom:8px}
+.alert-type{font-size:10px;font-weight:700;color:#ff6d00;letter-spacing:0.5px;text-transform:uppercase}
+.alert-ticker{font-size:15px;font-weight:800;color:#ff9d4a;margin:2px 0}
+.alert-msg{font-size:12px;color:#ccc;line-height:1.5}
+
+/* MACRO */
+details.macro-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;
+  overflow:clip;margin-bottom:8px}   /* clip, NOT hidden — hidden breaks sticky */
+details.macro-card > summary{list-style:none;cursor:pointer;padding:13px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+details.macro-card > summary::-webkit-details-marker{display:none}
+details.macro-card > summary::marker{display:none}
+details.macro-card[open] .chevron{transform:rotate(180deg)}
+.macro-title{font-size:14px;font-weight:700;color:#fff}
+.macro-body{padding:12px 14px 14px;font-size:13px;color:#bbb;
+  line-height:1.75;border-top:1px solid #222}
+
+/* SECTOR OVERVIEW */
+.sector-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;overflow:hidden}
+.sector-row{display:flex;align-items:flex-start;gap:10px;
+  padding:9px 14px;border-bottom:1px solid #1e1e1e}
+.sector-row:last-child{border-bottom:none}
+.sector-name{font-size:11px;font-weight:700;color:#777;
+  text-transform:uppercase;letter-spacing:0.3px;
+  min-width:110px;flex-shrink:0;padding-top:2px}
+.sector-chips{display:flex;gap:5px;flex-wrap:wrap}
+.stk-chip{background:#252525;border-radius:4px;padding:2px 8px;
+  font-size:11px;color:#82b1ff;font-weight:700}
+.stk-chip.buy{color:#00c853}
+.stk-chip.watch{color:#ffd600}
+.stk-chip.avoid{color:#ff6d6d}
+
+/* FILTER BAR */
+.filter-bar{position:sticky;top:53px;z-index:99;background:#111;
+  border-bottom:1px solid #1e1e1e;padding:8px 12px;
+  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-top:12px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filt{background:#1e1e1e;border:1px solid #2a2a2a;color:#888;
+  padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;transition:all 0.15s;user-select:none}
+.filt.active{background:#82b1ff;color:#000;border-color:#82b1ff}
+
+/* STOCK CARDS */
+details.stock-card{background:#1a1a1a;border-radius:12px;margin-bottom:9px;
+  overflow:clip;border:1px solid #222}   /* clip, NOT hidden — hidden breaks sticky */
+details.stock-card[open]{border-color:#333}
+details.stock-card > summary{list-style:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;padding:13px 14px}
+details.stock-card > summary::-webkit-details-marker{display:none}
+details.stock-card > summary::marker{display:none}
+details.stock-card[open] .chevron{transform:rotate(180deg)}
+
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rank-num{font-size:15px;font-weight:800;color:#444;min-width:22px}
+.tk{font-size:17px;font-weight:800;color:#82b1ff}
+.co-name{font-size:12px;color:#888;flex:1;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chevron{font-size:10px;color:#555;transition:transform 0.2s;flex-shrink:0}
+
+.badge-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.b-buy{background:#00c853;color:#000}
+.b-watch{background:#ffd600;color:#000}
+.b-wait{background:#ff9d4a;color:#000}
+.b-avoid{background:#d50000;color:#fff}
+.b-dash{background:#2a2a2a;color:#666}
+
+/* TODAY AT A GLANCE */
+.glance-card{background:linear-gradient(135deg,#141a26,#101418);border:1px solid #2a3550;
+  border-radius:12px;padding:14px;margin-bottom:8px}
+.glance-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.glance-stat{background:#1a2230;border-radius:8px;padding:7px 12px;flex:1;min-width:90px}
+.glance-label{font-size:9px;color:#5a6a8a;text-transform:uppercase;letter-spacing:0.5px}
+.glance-val{font-size:14px;font-weight:800;color:#e8eeff;margin-top:2px}
+.glance-line{font-size:12px;color:#9ab;line-height:1.6}
+.glance-line b{color:#82b1ff}
+.delta-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;
+  padding:1px 7px;margin:1px 3px 1px 0}
+.d-new{background:rgba(0,200,83,0.15);color:#00c853;border:1px solid rgba(0,200,83,0.35)}
+.d-drop{background:rgba(213,0,0,0.12);color:#ff6d6d;border:1px solid rgba(213,0,0,0.3)}
+.setup-line{font-size:11px;color:#4dd0a5;padding-top:4px}
+
+/* TRACK RECORD */
+.track-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:12px 14px}
+.track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.track-cell{background:#1e1e1e;border-radius:8px;padding:8px 10px}
+.track-h{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.track-v{font-size:15px;font-weight:800;margin-top:2px}
+.tr-pos{color:#00c853}.tr-neg{color:#ff6d6d}.tr-neu{color:#bbb}
+.track-note{font-size:11px;color:#555;margin-top:8px;line-height:1.5}
+.b-high{background:rgba(130,177,255,0.15);color:#82b1ff;border:1px solid rgba(130,177,255,0.3)}
+.b-medium{background:rgba(255,214,0,0.1);color:#ffd600;border:1px solid rgba(255,214,0,0.25)}
+.b-low{background:rgba(255,109,0,0.1);color:#ff6d00;border:1px solid rgba(255,109,0,0.25)}
+
+.score-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:#252525;border-radius:4px;padding:2px 7px;font-size:11px;color:#666}
+.chip b{color:#bbb}
+.rationale{font-size:12px;color:#666;line-height:1.5;padding-top:6px;border-top:1px solid #222}
+
+/* CARD BODY */
+.card-body{border-top:1px solid #222}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:10px 12px;background:#141414}
+.meta-item{background:#1e1e1e;border-radius:6px;padding:6px 8px}
+.meta-label{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.meta-val{font-size:13px;font-weight:700;color:#ddd;margin-top:1px}
+.case-section{padding:12px 14px}
+.case-section+.case-section{border-top:1px solid #1e1e1e}
+.case-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+.case-bull .case-label{color:#00c853}
+.case-bear .case-label{color:#ff6d6d}
+.case-text{font-size:13px;line-height:1.75;color:#bbb}
+.risk-line{font-size:12px;color:#ff9d4a;padding:6px 14px 0}
+
+/* EARNINGS */
+.earnings-box{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:10px 14px}
+.earnings-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #1e1e1e;font-size:13px}
+.earnings-row:last-child{border-bottom:none}
+.no-items{color:#555;font-size:13px;padding:8px 0}
+
+/* FOOTER */
+.footer{text-align:center;font-size:11px;color:#333;padding:20px 14px 40px}
+
+/* ── EXPAND / COLLAPSE ERGONOMICS ──────────────────────────────────────
+   Long research notes used to be collapsible only from the very top, so
+   you had to scroll back up to close one. Three fixes:
+   1. the card's own header sticks below the toolbars while it is open,
+      so the collapse control is always one tap away while reading;
+   2. a matching collapse bar sits at the END of every long section;
+   3. a floating "collapse all" appears whenever anything is open.        */
+details.stock-card[open] > summary{position:sticky;top:98px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55);padding:9px 14px}
+/* While open the pinned header must stay SMALL — the teaser rows (scores,
+   setup, rationale) are redundant once the full body is on screen. */
+details.stock-card[open] > summary .score-chips,
+details.stock-card[open] > summary .setup-line,
+details.stock-card[open] > summary .rationale{display:none}
+details.stock-card[open] > summary .card-top{margin-bottom:4px}
+details.stock-card[open] > summary .badge-row{margin-bottom:0}
+details.macro-card[open] > summary{position:sticky;top:53px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55)}
+.collapse-bar{display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 14px;background:#151515;border-top:1px solid #262626;
+  color:#82b1ff;font-size:12px;font-weight:700;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.collapse-bar:active{background:#202020}
+.fab{position:fixed;right:14px;bottom:18px;z-index:300;background:#82b1ff;color:#000;
+  border:none;border-radius:24px;padding:14px 18px;font-size:12px;font-weight:800;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);cursor:pointer;display:none}   /* >=44px tap target */
+.fab.show{display:block}
+
+/* DESKTOP */
+@media(min-width:700px){
+  body{max-width:900px;margin:0 auto}
+  .filter-bar{top:57px}
+  .meta-grid{grid-template-columns:repeat(6,1fr)}
+  details.stock-card[open] > summary{top:102px}   /* clears the taller desktop toolbars */
+}
+@media(min-width:1100px){body{max-width:1100px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div>
+    <div class="site-title">HZ Capital</div>
+    <div class="site-sub">December 11, 2026</div>
+  </div>
+  <div class="regime-pill" style="background:#d50000">MARKET IN DOWNTREND</div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">⚡ Today in 30 Seconds</div>
+  <div class="glance-card">
+    <div class="glance-row">
+      <div class="glance-stat"><div class="glance-label">Regime</div><div class="glance-val" style="color:#d50000">MARKET IN DOWNTREND</div></div>
+      <div class="glance-stat"><div class="glance-label">Buy Setups</div><div class="glance-val">0</div></div>
+      <div class="glance-stat"><div class="glance-label">Wait</div><div class="glance-val">0</div></div>
+      <div class="glance-stat"><div class="glance-label">Watch</div><div class="glance-val">1</div></div>
+    </div>
+    <div class="glance-line">🏆 #1 pick: <b>URI</b> <span class="badge b-watch">WATCH</span> $1,127.06 is 6.08% below pivot $1,200.02 — no trigger yet</div><div class="glance-line">Δ vs 2026-12-09: no list changes</div><div class="glance-line" style="color:#667">🕐 Prices as of last US close: <b>2026-12-08</b></div>
+  </div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">📊 Macro Analysis</div>
+  <details class="macro-card" open>
+    <summary>
+      <span class="macro-title">🌍 MARKET IN DOWNTREND</span>
+      <span class="chevron">▼</span>
+    </summary>
+    <div class="macro-body"># MACRO BRIEFING: 2026-12-11<br><br>### 1. WHAT CHANGED SINCE YESTERDAY<br>**The &quot;Technical Buy&quot; of yesterday failed to establish a floor, replaced by renewed distribution and specific headline risk.**<br>Yesterday, the market caught a technical rebound in tech following FOMC clarity. Today, that narrative has reversed. **CNBC reports &quot;Stock futures dip after Thursday’s broad sell-off rocks major indexes,&quot;** indicating that the temporary stabilization has evaporated. More critically, the leadership engine appears to be stalling due to regulatory friction: **CNBC reports &quot;Lawmakers slam Nvidia CEO Jensen Huang after closed-door hearing.&quot;** In a Minervini portfolio, if the leader (NVDA) faces sudden legislative headwinds while the broader market is weak, you do not buy the dip; you verify the trend. The 1-day move in SPY (+0.05%) is flat-to-weak relative to the volatilities of the underlying tech names, suggesting rotation out of high-beta growth rather than a genuine accumulation phase.<br><br>### 2. MARKET REGIME ASSESSMENT<br>The market is in a **confirmed downtrend** with no signs of a basing structure. SPY is **-6.97% off its high** and trading **below its 50DMA**, which is a hard &quot;no-trade&quot; zone for new long positions in a Minervini framework. The VIX at **26.23** (up 26.53% in 1D) confirms that volatility is expanding, not contracting. While the 10Y yield dipped slightly to 4.93% (-0.16%), this is not enough to offset the equity risk premium required to justify full exposure. The tape is telling us that sellers are in control, and any rallies are being sold into by institutional players.<br><br>### 3. SECTOR LEADERSHIP<br>*   **Leading (1D):** **Materials (XLB, +1.27%)** and **Industrials (XLI, +1.09%)** are showing relative strength, likely driven by defensive rotation or specific earnings beats (e.g., Costco’s strong quarter mentioned in headlines). **Semiconductors (SOXX, +3.51%)** had a sharp 1-day spike, but this is a **bear trap risk** given the 1-week drop of **-7.98%** and 3-month drop of **-22.8%**. Do not mistake a 1-day bounce in a broken sector for leadership.<br>*   **Lagging:** **Semiconductors (SOXX)** and **Technology (XLK)** remain the weakest links on a 3-month basis (-22.8% and -14.18% respectively). **Small Cap Growth (IWO)** is also lagging significantly (-4.83% 1M), confirming that risk appetite for lower-quality growth is absent.<br>*   **Rotation Note:** Capital is rotating from high-beta tech into **Healthcare (XLV, +11.58% 3M)** and **Consumer Staples (XLP, +10.33% 3M)**. This is classic defensive behavior.<br><br>### 4. NEWS-DRIVEN RISKS &amp; CATALYSTS<br>1.  **Nvidia Regulatory Risk (High Impact):** **CNBC (3.0h ago) reports &quot;Lawmakers slam Nvidia CEO Jensen Huang after closed-door hearing.&quot;** This is a direct threat to the valuation of the largest catalyst in the growth complex. If this hearing leads to antitrust scrutiny or export control tightening, it could trigger a broad sell-off in semis. *Action: Monitor NVDA post-market; if it breaks key support, the downtrend deepens.*<br>2.  **Costco’s Tariff Refund Timeout (Medium Impact):** **MarketWatch (2.3h ago) notes &quot;Costco says it’s using tariff refunds to cut prices... but the benefits could be running out.&quot;** While Costco (COST) is a defensive winner, this headline highlights that **tariff relief is temporary**. If tariff costs resurface in Q1 2027, it will hit consumer discretionary margins. *Action: Avoid averaging down into XLY; the &quot;comeback&quot; may be a one-quarter anomaly.*<br>3.  **GameStop’s Dilution Shock (Low/Medium Impact):** **MarketWatch (1.6h ago) reports &quot;GameStop’s stock drops 13% after the company proposes more than doubling its share count.&quot;** This is a red flag for retail sentiment and potential liquidity issues in meme stocks. While GME is not a Minervini core holding, a 13</div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse macro analysis</div>
+  </details>
+</div>
+
+<div class="section">
+  <div class="section-title">🏭 Industry Overview</div>
+  <div class="sector-card">
+<div class="sector-row">
+  <div class="sector-name">Other</div>
+  <div class="sector-chips"><span class="stk-chip watch">URI</span></div>
+</div></div>
+  
+  <details class="macro-card" style="margin-top:8px">
+    <summary><span class="macro-title" style="font-size:13px">📊 Sector rotation leaderboard (1-week momentum)</span><span class="chevron">▼</span></summary>
+    <div style="border-top:1px solid #222">
+<div class="sector-row">
+  <div class="sector-name">Communication Svcs</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.4%</span> · <span style="color:#00c853">1W +2.5%</span> ·
+    1M 3.32%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Healthcare</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.7%</span> · <span style="color:#00c853">1W +0.7%</span> ·
+    1M -2.68%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Real Estate</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.3%</span> · <span style="color:#00c853">1W +0.7%</span> ·
+    1M -0.85%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Energy<span style="color:#00c853"> ▲3</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.3%</span> · <span style="color:#ff6d6d">1W -0.0%</span> ·
+    1M 0.98%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Staples<span style="color:#ff6d6d"> ▼1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.6%</span> · <span style="color:#ff6d6d">1W -0.3%</span> ·
+    1M 0.4%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Financials</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.3%</span> · <span style="color:#ff6d6d">1W -0.7%</span> ·
+    1M -3.59%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Materials<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.3%</span> · <span style="color:#ff6d6d">1W -0.8%</span> ·
+    1M -2.02%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Small Cap Growth<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.8%</span> · <span style="color:#ff6d6d">1W -1.8%</span> ·
+    1M -1.34%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Utilities<span style="color:#ff6d6d"> ▼1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.0%</span> · <span style="color:#ff6d6d">1W -2.1%</span> ·
+    1M -0.02%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Industrials</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.1%</span> · <span style="color:#ff6d6d">1W -2.2%</span> ·
+    1M -0.09%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Disc<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.4%</span> · <span style="color:#ff6d6d">1W -3.4%</span> ·
+    1M -3.59%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">ARK Innovation<span style="color:#00c853"> ▲1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +1.5%</span> · <span style="color:#ff6d6d">1W -3.4%</span> ·
+    1M -6.54%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Technology<span style="color:#ff6d6d"> ▼2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.8%</span> · <span style="color:#ff6d6d">1W -3.7%</span> ·
+    1M -4.76%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Semiconductors</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +3.5%</span> · <span style="color:#ff6d6d">1W -8.0%</span> ·
+    1M -7.53%</div>
+</div></div>
+  </details>
+</div>
+
+
+<div class="filter-bar">
+  <button class="filt active" onclick="filterCards('all',this)">All (1)</button>
+  <button class="filt" onclick="filterCards('buy',this)">🟢 Buy Now (0)</button>
+  <button class="filt" onclick="filterCards('wait',this)">⏳ Wait (0)</button>
+  <button class="filt" onclick="filterCards('watch',this)">🟡 Watch (1)</button>
+  <button class="filt" onclick="filterCards('avoid',this)">🔴 Avoid (0)</button>
+  <button class="filt" onclick="filterCards('high',this)">⭐ High Conv. (0)</button>
+</div>
+<div class="section" style="padding-top:10px">
+  <div class="section-title"><span id="stock-count">1 stocks</span> — tap to expand</div>
+  
+<details class="stock-card"
+  data-action="WATCH"
+  data-conviction="MEDIUM">
+  <summary>
+    <div class="card-top">
+      <span class="rank-num">#1</span>
+      <span class="tk">URI</span>
+      <span class="co-name">United Rentals, Inc.</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-watch">WATCH</span>
+      <span class="badge b-medium">MEDIUM</span>
+    </div>
+    
+<div class="score-chips">
+  <span class="chip">Tech <b>21.3/40</b></span>
+  <span class="chip">Fund <b>25.8/40</b></span>
+  <span class='chip'>Score <b>47.1/80</b></span>
+</div>
+    <div class="setup-line">📐 $1,127.06 is 6.08% below pivot $1,200.02 — no trigger yet</div><div class="setup-line" style="color:#666">🧲 VCP 0/3 · 10d range 18.2% · ATR 105% of 50d · vol 104% of 50d</div>
+    <div class="rationale">Rule-based score (AI ranking unavailable)</div>
+  </summary>
+  <div class="card-body">
+    
+<div class="meta-grid">
+  <div class="meta-item"><div class="meta-label">Price</div><div class="meta-val">$—</div></div>
+  <div class="meta-item"><div class="meta-label">RS Rank</div><div class="meta-val">—</div></div>
+  <div class="meta-item"><div class="meta-label">EPS Gr.</div><div class="meta-val">—%</div></div>
+  <div class="meta-item"><div class="meta-label">Rev Gr.</div><div class="meta-val">—%</div></div>
+  <div class="meta-item"><div class="meta-label">% off Hi</div><div class="meta-val">—%</div></div>
+  <div class="meta-item"><div class="meta-label">Sector</div><div class="meta-val" style="font-size:10px">—</div></div>
+</div>
+    <div class="risk-line">⚠ Review manually</div>
+    <div class="case-section case-bull">
+      <div class="case-label">📋 Bull Case</div>
+      <div class="case-text">No research note available.</div>
+    </div>
+    <div class="case-section case-bear">
+      <div class="case-label">🔴 Bear Case</div>
+      <div class="case-text">Listen closely. I’ve managed capital through the 2008 crash, the 2020 shutdown, and the 2022 rate shock. I have seen this exact same &quot;quality compounder&quot; narrative applied to cyclicals right before they broke. This note is selling you a story that sounds rational while hiding the fact that United Rentals (URI) is currently priced for perfection in a macro environment that is actively deteriorating for their core customer base.<br><br>Here is the autopsy of this research note.<br><br>### 1. ACCOUNTING RED FLAGS: The &quot;Cash Flow&quot; Mirage<br>The note touts $2.1B in Free Cash Flow and calls it &quot;strong cash conversion.&quot; Let’s look closer.<br>*   **The Capex Trap:** URI is an asset-heavy business. You cannot separate &quot;maintenance capex&quot; from &quot;growth capex&quot; easily in their filings. With a recent history of massive fleet replacements due to the pandemic-era delay in purchases, URI is still in the heavy spend phase. If they are growing revenue 15.7% but maintenance capex is consuming the lion&#x27;s share of that cash, that $2.1B FCF number might be inflated by aggressive Deprec &amp; Amortization assumptions or one-time tax benefits.<br>*   **Working Capital Squeeze:** A Current Ratio of **0.796** is not &quot;tight management.&quot; That is a liquidity stress signal. It means URI is relying on rolling over short-term debt or drawing down cash to cover operations. In a downturn where contractors delay payments (stretching DSO), URI’s working capital position becomes dangerous fast. They don&#x27;t have a buffer. They are running on fumes relative to their size.<br>*   **Leverage is High:** Debt/Equity of **1.64x** (or 163.6%) is heavy for a &quot;quality&quot; issuer. In a rising rate or flat growth scenario, the interest burden eats the &quot;operational leverage&quot; the analyst is bragging about.<br><br>### 2. THESIS KILLERS: The &quot;Megaproject&quot; Bubble<br>The entire bull case rests on &quot;Megaprojects&quot; and &quot;Data Centers.&quot;<br>*   **The Kill Event:** **Commercial Real Estate (CRE) Commercial Construction Collapse.** Contractors are not just renting skid steers for data centers; they are renting for office towers, hotels, and industrial logs. If the pipeline for *non-data center* commercial construction dries up (which it is, due to high cap rates and low absorption), URI’s utilization rates will fall.<br>*   **Why it kills the thesis:** URI’s pricing power relies on *scarcity*. If utilization drops below 85%, they lose the ability to raise prices. They become a prisoner of volume. The &quot;Data Center&quot; narrative is a subset of the total market. You cannot ignore the 60% of their revenue that is still tied to traditional commercial and residential construction, which is currently struggling under high mortgage interest rates.<br><br>### 3. ASSUMPTION STRESS TEST: Who is Paying?<br>*   **Assumption:** &quot;Contractors will absorb higher rental prices due to urgency.&quot;<br>*   **Reality:** Contractors are margin-squeezed. Their borrowing costs are risen. If URI raises rates further, contractors will:<br>    1.  Buy used equipment instead of renting (URI’s fleet loses residual value).<br>    2.  Switch to smaller, less expensive players (like Herc or local mom-and-pop shops) if it’s not a &quot;critical path&quot; item.<br>*   **The &quot;Rebate&quot; Cost:** The note mentions &quot;strategic use of rebates.&quot; This is a red flag. If you have to *give money back* to lock in volume, your gross margins are not as sticky as they claim. It suggests pricing power is actually weaker than the 39.2% Gross Margin implies.<br><br>### 4. VALUATION RISK: Pricing in Zero Error<br>*   **18.2x Forward P/E:** For a *cyclical* industrial, this is expensive. The market is treating URI like a Tech stock (AI narrative) rather than a Construction stock.<br>*   **The Danger:** If EPS growth slows from 30% to 10% (normalization), and the multiple compresses from 18.2x to 14x (historical average for peak cycles), the stock is down **22%**, *before* accounting for any EPS disappointment. That is a massive drawdown risk.<br>*   **PEG Ratio Myth:** A PEG of 1.12 is meaningless for cyclical stocks. You do not apply PEG to a company that has no predictable earnings stream. You value cyclicals by EV/EBITDA at the *trough*. By that metric, URI is fully valued.<br><br>### 5. COMPETITIVE THREATS: The &quot;Buy vs. Rent&quot; Dynamic<br>*   **Used Equipment Market:** As URI’s fleet ages out, the used equipment market becomes flooded with high-quality, relatively new units. This suppresses the residual value of their fleet (hitting their balance sheet) and gives contractors a cheaper alternative to renting.<br>*   **Smaller Players’ Agility:** Herc Holdings (HRI) and Sunbelt can undercut URI on price for specific segments. URI’s &quot;Brand Reliability&quot; moat is thin when the alternative is 10-15% cheaper for a non-critical task.<br><br>### 6. MACRO SENSITIVITY: The Rate Trap<br>*   **Why Higher Rates Hurt URI More Than Most:**<br>    *   **Customer Solvency:** High rates = fewer permits = less rental demand.<br>    *   **</div>
+    </div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse URI</div>
+  </div>
+</details>
+</div>
+
+<div class="section">
+  <div class="section-title">📅 Upcoming Earnings</div>
+  <div class="earnings-box"><div class="no-items">No earnings in the next 14 days</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">📈 Pick Track Record</div>
+  <div class="track-card">
+    <div class="track-grid">
+<div class="track-cell"><div class="track-h">1 Week Fwd · 310 picks</div>
+<div class="track-v tr-neu">nan% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 42.3% · avg nan%</div></div>
+<div class="track-cell"><div class="track-h">1 Month Fwd · 299 picks</div>
+<div class="track-v tr-neg">-5.43% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 34.8% · avg -6.09%</div></div></div>
+    <div class="track-note">Top 5 daily picks tracked forward vs SPY ·
+    82 day(s) of history · builds daily</div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="collapseAll()">▲ Collapse</button>
+
+<div class="footer">
+  HZ Capital Trading Intelligence &nbsp;·&nbsp;
+  2026-12-11 09:52 &nbsp;·&nbsp;
+  Market analysis only — positions &amp; instructions are delivered privately via Telegram. Not financial advice.
+</div>
+
+<script>
+function filterCards(f, btn) {
+  document.querySelectorAll('.filt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('details.stock-card').forEach(function(c) {
+    var show = true;
+    if      (f === 'buy')   show = c.dataset.action === 'BUY NOW';
+    else if (f === 'wait')  show = c.dataset.action.indexOf('WAIT') === 0;
+    else if (f === 'watch') show = c.dataset.action === 'WATCH';
+    else if (f === 'avoid') show = c.dataset.action === 'AVOID';
+    else if (f === 'high')  show = c.dataset.conviction === 'HIGH';
+    c.classList.toggle('hidden', !show);
+  });
+  var v = document.querySelectorAll('details.stock-card:not(.hidden)').length;
+  document.getElementById('stock-count').textContent = v + ' stocks';
+}
+
+/* Close the section this control belongs to and bring its header back into
+   view, so you never lose your place after reading a long note. */
+function closeCard(el) {
+  var d = el.closest('details');
+  if (!d) return;
+  d.open = false;
+  var y = d.getBoundingClientRect().top + window.scrollY - 108;
+  window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+  updateFab();
+}
+
+function collapseAll() {
+  document.querySelectorAll('details[open]').forEach(function (d) { d.open = false; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateFab();
+}
+
+function updateFab() {
+  var f = document.getElementById('fab');
+  if (!f) return;
+  var n = document.querySelectorAll('details[open]').length;
+  f.classList.toggle('show', n > 0);
+  f.textContent = n > 1 ? '▲ Collapse all (' + n + ')' : '▲ Collapse';
+}
+
+/* toggle doesn't bubble — capture phase catches every <details> */
+document.addEventListener('toggle', updateFab, true);
+document.addEventListener('DOMContentLoaded', updateFab);
+</script>
+</body>
+</html>
