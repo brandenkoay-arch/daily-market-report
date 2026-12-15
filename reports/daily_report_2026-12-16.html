@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>HZ Capital — December 16, 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+     background:#0d0d0d;color:#e0e0e0;line-height:1.5;font-size:14px}
+
+/* STICKY HEADER */
+.sticky-header{position:sticky;top:0;z-index:100;background:#111;
+  border-bottom:1px solid #222;padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+.site-title{font-size:13px;font-weight:700;color:#fff}
+.site-sub{font-size:11px;color:#666;margin-top:1px}
+.regime-pill{font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;color:#000;white-space:nowrap}
+
+/* SECTIONS */
+.section{padding:12px 12px 4px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:0.8px;
+  text-transform:uppercase;color:#555;margin-bottom:8px}
+
+/* ALERTS */
+.alert-card{background:#1a0800;border:1px solid #ff6d00;border-radius:10px;
+  padding:12px 14px;margin-bottom:8px}
+.alert-type{font-size:10px;font-weight:700;color:#ff6d00;letter-spacing:0.5px;text-transform:uppercase}
+.alert-ticker{font-size:15px;font-weight:800;color:#ff9d4a;margin:2px 0}
+.alert-msg{font-size:12px;color:#ccc;line-height:1.5}
+
+/* MACRO */
+details.macro-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;
+  overflow:clip;margin-bottom:8px}   /* clip, NOT hidden — hidden breaks sticky */
+details.macro-card > summary{list-style:none;cursor:pointer;padding:13px 14px;
+  display:flex;justify-content:space-between;align-items:center}
+details.macro-card > summary::-webkit-details-marker{display:none}
+details.macro-card > summary::marker{display:none}
+details.macro-card[open] .chevron{transform:rotate(180deg)}
+.macro-title{font-size:14px;font-weight:700;color:#fff}
+.macro-body{padding:12px 14px 14px;font-size:13px;color:#bbb;
+  line-height:1.75;border-top:1px solid #222}
+
+/* SECTOR OVERVIEW */
+.sector-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;overflow:hidden}
+.sector-row{display:flex;align-items:flex-start;gap:10px;
+  padding:9px 14px;border-bottom:1px solid #1e1e1e}
+.sector-row:last-child{border-bottom:none}
+.sector-name{font-size:11px;font-weight:700;color:#777;
+  text-transform:uppercase;letter-spacing:0.3px;
+  min-width:110px;flex-shrink:0;padding-top:2px}
+.sector-chips{display:flex;gap:5px;flex-wrap:wrap}
+.stk-chip{background:#252525;border-radius:4px;padding:2px 8px;
+  font-size:11px;color:#82b1ff;font-weight:700}
+.stk-chip.buy{color:#00c853}
+.stk-chip.watch{color:#ffd600}
+.stk-chip.avoid{color:#ff6d6d}
+
+/* FILTER BAR */
+.filter-bar{position:sticky;top:53px;z-index:99;background:#111;
+  border-bottom:1px solid #1e1e1e;padding:8px 12px;
+  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-top:12px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filt{background:#1e1e1e;border:1px solid #2a2a2a;color:#888;
+  padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;transition:all 0.15s;user-select:none}
+.filt.active{background:#82b1ff;color:#000;border-color:#82b1ff}
+
+/* STOCK CARDS */
+details.stock-card{background:#1a1a1a;border-radius:12px;margin-bottom:9px;
+  overflow:clip;border:1px solid #222}   /* clip, NOT hidden — hidden breaks sticky */
+details.stock-card[open]{border-color:#333}
+details.stock-card > summary{list-style:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;padding:13px 14px}
+details.stock-card > summary::-webkit-details-marker{display:none}
+details.stock-card > summary::marker{display:none}
+details.stock-card[open] .chevron{transform:rotate(180deg)}
+
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rank-num{font-size:15px;font-weight:800;color:#444;min-width:22px}
+.tk{font-size:17px;font-weight:800;color:#82b1ff}
+.co-name{font-size:12px;color:#888;flex:1;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chevron{font-size:10px;color:#555;transition:transform 0.2s;flex-shrink:0}
+
+.badge-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.b-buy{background:#00c853;color:#000}
+.b-watch{background:#ffd600;color:#000}
+.b-wait{background:#ff9d4a;color:#000}
+.b-avoid{background:#d50000;color:#fff}
+.b-dash{background:#2a2a2a;color:#666}
+
+/* TODAY AT A GLANCE */
+.glance-card{background:linear-gradient(135deg,#141a26,#101418);border:1px solid #2a3550;
+  border-radius:12px;padding:14px;margin-bottom:8px}
+.glance-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.glance-stat{background:#1a2230;border-radius:8px;padding:7px 12px;flex:1;min-width:90px}
+.glance-label{font-size:9px;color:#5a6a8a;text-transform:uppercase;letter-spacing:0.5px}
+.glance-val{font-size:14px;font-weight:800;color:#e8eeff;margin-top:2px}
+.glance-line{font-size:12px;color:#9ab;line-height:1.6}
+.glance-line b{color:#82b1ff}
+.delta-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;
+  padding:1px 7px;margin:1px 3px 1px 0}
+.d-new{background:rgba(0,200,83,0.15);color:#00c853;border:1px solid rgba(0,200,83,0.35)}
+.d-drop{background:rgba(213,0,0,0.12);color:#ff6d6d;border:1px solid rgba(213,0,0,0.3)}
+.setup-line{font-size:11px;color:#4dd0a5;padding-top:4px}
+
+/* TRACK RECORD */
+.track-card{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:12px 14px}
+.track-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.track-cell{background:#1e1e1e;border-radius:8px;padding:8px 10px}
+.track-h{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.track-v{font-size:15px;font-weight:800;margin-top:2px}
+.tr-pos{color:#00c853}.tr-neg{color:#ff6d6d}.tr-neu{color:#bbb}
+.track-note{font-size:11px;color:#555;margin-top:8px;line-height:1.5}
+.b-high{background:rgba(130,177,255,0.15);color:#82b1ff;border:1px solid rgba(130,177,255,0.3)}
+.b-medium{background:rgba(255,214,0,0.1);color:#ffd600;border:1px solid rgba(255,214,0,0.25)}
+.b-low{background:rgba(255,109,0,0.1);color:#ff6d00;border:1px solid rgba(255,109,0,0.25)}
+
+.score-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:#252525;border-radius:4px;padding:2px 7px;font-size:11px;color:#666}
+.chip b{color:#bbb}
+.rationale{font-size:12px;color:#666;line-height:1.5;padding-top:6px;border-top:1px solid #222}
+
+/* CARD BODY */
+.card-body{border-top:1px solid #222}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+  padding:10px 12px;background:#141414}
+.meta-item{background:#1e1e1e;border-radius:6px;padding:6px 8px}
+.meta-label{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.meta-val{font-size:13px;font-weight:700;color:#ddd;margin-top:1px}
+.case-section{padding:12px 14px}
+.case-section+.case-section{border-top:1px solid #1e1e1e}
+.case-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px}
+.case-bull .case-label{color:#00c853}
+.case-bear .case-label{color:#ff6d6d}
+.case-text{font-size:13px;line-height:1.75;color:#bbb}
+.risk-line{font-size:12px;color:#ff9d4a;padding:6px 14px 0}
+
+/* EARNINGS */
+.earnings-box{background:#1a1a1a;border-radius:12px;border:1px solid #222;padding:10px 14px}
+.earnings-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #1e1e1e;font-size:13px}
+.earnings-row:last-child{border-bottom:none}
+.no-items{color:#555;font-size:13px;padding:8px 0}
+
+/* FOOTER */
+.footer{text-align:center;font-size:11px;color:#333;padding:20px 14px 40px}
+
+/* ── EXPAND / COLLAPSE ERGONOMICS ──────────────────────────────────────
+   Long research notes used to be collapsible only from the very top, so
+   you had to scroll back up to close one. Three fixes:
+   1. the card's own header sticks below the toolbars while it is open,
+      so the collapse control is always one tap away while reading;
+   2. a matching collapse bar sits at the END of every long section;
+   3. a floating "collapse all" appears whenever anything is open.        */
+details.stock-card[open] > summary{position:sticky;top:98px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55);padding:9px 14px}
+/* While open the pinned header must stay SMALL — the teaser rows (scores,
+   setup, rationale) are redundant once the full body is on screen. */
+details.stock-card[open] > summary .score-chips,
+details.stock-card[open] > summary .setup-line,
+details.stock-card[open] > summary .rationale{display:none}
+details.stock-card[open] > summary .card-top{margin-bottom:4px}
+details.stock-card[open] > summary .badge-row{margin-bottom:0}
+details.macro-card[open] > summary{position:sticky;top:53px;z-index:20;
+  background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,0.55)}
+.collapse-bar{display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 14px;background:#151515;border-top:1px solid #262626;
+  color:#82b1ff;font-size:12px;font-weight:700;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.collapse-bar:active{background:#202020}
+.fab{position:fixed;right:14px;bottom:18px;z-index:300;background:#82b1ff;color:#000;
+  border:none;border-radius:24px;padding:14px 18px;font-size:12px;font-weight:800;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);cursor:pointer;display:none}   /* >=44px tap target */
+.fab.show{display:block}
+
+/* DESKTOP */
+@media(min-width:700px){
+  body{max-width:900px;margin:0 auto}
+  .filter-bar{top:57px}
+  .meta-grid{grid-template-columns:repeat(6,1fr)}
+  details.stock-card[open] > summary{top:102px}   /* clears the taller desktop toolbars */
+}
+@media(min-width:1100px){body{max-width:1100px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div>
+    <div class="site-title">HZ Capital</div>
+    <div class="site-sub">December 16, 2026</div>
+  </div>
+  <div class="regime-pill" style="background:#d50000">MARKET IN DOWNTREND</div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">⚡ Today in 30 Seconds</div>
+  <div class="glance-card">
+    <div class="glance-row">
+      <div class="glance-stat"><div class="glance-label">Regime</div><div class="glance-val" style="color:#d50000">MARKET IN DOWNTREND</div></div>
+      <div class="glance-stat"><div class="glance-label">Buy Setups</div><div class="glance-val">0</div></div>
+      <div class="glance-stat"><div class="glance-label">Wait</div><div class="glance-val">1</div></div>
+      <div class="glance-stat"><div class="glance-label">Watch</div><div class="glance-val">1</div></div>
+    </div>
+    <div class="glance-line">🏆 #1 pick: <b>ANET</b> <span class="badge b-wait">WAIT — REGIME</span> reclaimed EMA20 2 session(s) ago, holding above</div><div class="glance-line">Δ vs 2026-12-14: no list changes</div><div class="glance-line" style="color:#667">🕐 Prices as of last US close: <b>2026-12-15</b></div>
+  </div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-title">📊 Macro Analysis</div>
+  <details class="macro-card" open>
+    <summary>
+      <span class="macro-title">🌍 MARKET IN DOWNTREND</span>
+      <span class="chevron">▼</span>
+    </summary>
+    <div class="macro-body"># MACRO BRIEFING: 2026-12-16<br><br>### 1. WHAT CHANGED SINCE YESTERDAY<br>**The Oracle-led relief rally was a one-day mirage; breadth has collapsed, and Nvidia has officially entered a 50%+ drawdown, confirming the depth of this bear market.**<br>Yesterday’s briefing highlighted Oracle’s +80% cloud growth sparking a violent sector rotation. Today, that momentum has fully evaporated. The most critical development is the confirmation that the &quot;relief&quot; was short-lived: **Nvidia has shed 50% of its value in fewer than 50 trading days** (MarketWatch), acting as the definitive bellwether that the AI-driven bull run has broken structurally, not just cyclically. The Dow has now **wiped out all 2026 gains**, dropping nearly 800 points in a single session, signaling that value and capex-heavy sectors are bleeding alongside tech, erasing any notion of a clean rotation into defensives. The market is no longer trading on &quot;idiosyncratic weakness in AI&quot;; it is trading a systemic loss of confidence in high-multiple growth assets.<br><br>### 2. MARKET REGIME ASSESSMENT<br>The tape is screaming for a capitulation or a deep grind lower. With SPY down 11.62% off its highs and well below both the 50 and 200-day moving averages, we are in a confirmed downtrend with no visible bottoming structure. VIX has crossed the 25.00 threshold (25.4), indicating elevated fear but not yet terminal panic (&gt;35), suggesting investors are in &quot;damage control&quot; mode rather than outright capitulation. The fact that even defensive sectors like Real Estate (flat) and Communication Services (marginally up on 1M) are struggling to provide a haven indicates extreme risk-off sentiment. This is a &quot;risk-off&quot; regime where liquidity extraction is the dominant force.<br><br>### 3. SECTOR LEADERSHIP<br>*   **Laggards (Bloodbath):** **Energy (XLE)** and **Materials (XLB)** led the decline today (-2.26% and -2.24% respectively), marking a breakdown in the final defensive corners of the market. **Financials (XLF)** dropped 1.58%, reflecting rising credit risk concerns as the recession signal strengthens. **Semiconductors (SOXX)** continued its slide (-0.74% today, -25.79% 3M), confirming that the AI capex cycle has inverted.<br>*   **Leaders (Weak Shelter):** **Real Estate (XLRE)** was the only major sector in positive territory on the 1-day basis (-0.07% is effectively flat/down, but relative leader as all others were negative), continuing its role as a haven from duration risk. **Communication Services (XLC)** remains the relative outlier with a positive 1M return (+1.11%), driven by low-beta, cash-rich mega-caps that are not exposed to the AI capex destruction.<br>*   **Rotation Signal:** There is no productive rotation. The spread between leaders and laggards is narrowing because *everything* is falling. This is a correlation spike to 1.0, not a rotation.<br><br>### 4. NEWS-DRIVEN RISKS &amp; CATALYSTS<br>1.  **Nvidia’s 50% Drawdown Confirms AI Valuation Reset (MarketWatch, 0.6h ago):** The headline &quot;Nvidia’s stock has officially shed 50% in less than 50 trading days: ‘We think it will be hard for a while’&quot; is the key risk catalyst. It signals that institutional sponsors are formally downgrading the AI trade’s outlook, likely triggering further de-risking in the broader tech sector. This is not a dip; it’s a re-rating of the entire high-growth complex.<br>2.  **Pfizer’s $80B R&amp;D Outcome Disappoints (MarketWatch, 1.8h ago):** &quot;Pfizer spent $80 billion to find its next blockbuster. Its outlook for 2027 shows why.&quot; This headline is a major risk to the healthcare/innovation narrative. If a top-tier pharma company cannot convert massive capex into pipeline value (as implied by the mixed 2027 outlook), it undermines the &quot;growth&quot; thesis for non-tech healthcare innovators and reinforces the idea that high-valuation growth stocks are failing to deliver.<br>3.  **UnitedHealth’s Mixed Outlook Signals Insurance Sector Stress (CNBC, 0.7h ago):** &quot;UnitedHealth issues mixed 2027 outlook as it works on turnaround.&quot;</div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse macro analysis</div>
+  </details>
+</div>
+
+<div class="section">
+  <div class="section-title">🏭 Industry Overview</div>
+  <div class="sector-card">
+<div class="sector-row">
+  <div class="sector-name">Consumer Cyclical <span style="font-size:10px;color:#666">· <span style="color:#ff6d6d">1D -1.5%</span> · <span style="color:#ff6d6d">1W -2.6%</span> · <span style="color:#00c853">▲4</span></span></div>
+  <div class="sector-chips"><span class="stk-chip watch">ABNB</span></div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Technology <span style="font-size:10px;color:#666">· <span style="color:#ff6d6d">1D -0.8%</span> · <span style="color:#ff6d6d">1W -5.5%</span> · <span style="color:#ff6d6d">▼7</span></span></div>
+  <div class="sector-chips"><span class="stk-chip ">ANET</span></div>
+</div></div>
+  
+  <details class="macro-card" style="margin-top:8px">
+    <summary><span class="macro-title" style="font-size:13px">📊 Sector rotation leaderboard (1-week momentum)</span><span class="chevron">▼</span></summary>
+    <div style="border-top:1px solid #222">
+<div class="sector-row">
+  <div class="sector-name">Real Estate<span style="color:#00c853"> ▲4</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.1%</span> · <span style="color:#ff6d6d">1W -1.6%</span> ·
+    1M -1.67%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Disc<span style="color:#00c853"> ▲4</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.5%</span> · <span style="color:#ff6d6d">1W -2.6%</span> ·
+    1M -3.8%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Communication Svcs<span style="color:#ff6d6d"> ▼1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.8%</span> · <span style="color:#ff6d6d">1W -3.0%</span> ·
+    1M 1.11%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">ARK Innovation</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#00c853">1D +0.5%</span> · <span style="color:#ff6d6d">1W -3.6%</span> ·
+    1M -2.95%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Consumer Staples<span style="color:#00c853"> ▲5</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.3%</span> · <span style="color:#ff6d6d">1W -3.8%</span> ·
+    1M -5.08%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Utilities<span style="color:#00c853"> ▲7</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.6%</span> · <span style="color:#ff6d6d">1W -4.2%</span> ·
+    1M -5.05%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Healthcare<span style="color:#00c853"> ▲2</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.4%</span> · <span style="color:#ff6d6d">1W -4.3%</span> ·
+    1M -6.38%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Small Cap Growth</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.2%</span> · <span style="color:#ff6d6d">1W -4.9%</span> ·
+    1M -3.15%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Semiconductors<span style="color:#ff6d6d"> ▼8</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.7%</span> · <span style="color:#ff6d6d">1W -5.3%</span> ·
+    1M -9.08%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Technology<span style="color:#ff6d6d"> ▼7</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -0.8%</span> · <span style="color:#ff6d6d">1W -5.5%</span> ·
+    1M -7.74%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Industrials<span style="color:#ff6d6d"> ▼4</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.8%</span> · <span style="color:#ff6d6d">1W -5.6%</span> ·
+    1M -3.91%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Financials<span style="color:#ff6d6d"> ▼1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -1.6%</span> · <span style="color:#ff6d6d">1W -6.0%</span> ·
+    1M -9.23%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Materials<span style="color:#ff6d6d"> ▼1</span></div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -2.2%</span> · <span style="color:#ff6d6d">1W -7.3%</span> ·
+    1M -6.74%</div>
+</div>
+<div class="sector-row">
+  <div class="sector-name">Energy</div>
+  <div style="font-size:11px;color:#888">
+    <span style="color:#ff6d6d">1D -2.3%</span> · <span style="color:#ff6d6d">1W -9.3%</span> ·
+    1M -10.57%</div>
+</div></div>
+  </details>
+</div>
+
+
+<div class="filter-bar">
+  <button class="filt active" onclick="filterCards('all',this)">All (2)</button>
+  <button class="filt" onclick="filterCards('buy',this)">🟢 Buy Now (0)</button>
+  <button class="filt" onclick="filterCards('wait',this)">⏳ Wait (1)</button>
+  <button class="filt" onclick="filterCards('watch',this)">🟡 Watch (1)</button>
+  <button class="filt" onclick="filterCards('avoid',this)">🔴 Avoid (0)</button>
+  <button class="filt" onclick="filterCards('high',this)">⭐ High Conv. (0)</button>
+</div>
+<div class="section" style="padding-top:10px">
+  <div class="section-title"><span id="stock-count">2 stocks</span> — tap to expand</div>
+  
+<details class="stock-card"
+  data-action="WAIT — REGIME"
+  data-conviction="MEDIUM">
+  <summary>
+    <div class="card-top">
+      <span class="rank-num">#1</span>
+      <span class="tk">ANET</span>
+      <span class="co-name">Arista Networks, Inc.</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-wait">WAIT — REGIME</span>
+      <span class="badge b-medium">MEDIUM</span>
+    </div>
+    
+<div class="score-chips">
+  <span class="chip">Tech <b>28.1/40</b></span>
+  <span class="chip">Fund <b>37.5/40</b></span>
+  <span class='chip'>Score <b>65.6/80</b></span>
+</div>
+    <div class="setup-line">📐 reclaimed EMA20 2 session(s) ago, holding above</div><div class="setup-line" style="color:#ffd600">🧲 VCP 2/3 · 10d range 10.5% · ATR 85% of 50d · vol 92% of 50d</div>
+    <div class="rationale">Rule-based score (AI ranking unavailable)</div>
+  </summary>
+  <div class="card-body">
+    
+<div class="meta-grid">
+  <div class="meta-item"><div class="meta-label">Price</div><div class="meta-val">$190.48</div></div>
+  <div class="meta-item"><div class="meta-label">RS Rank</div><div class="meta-val">86.1</div></div>
+  <div class="meta-item"><div class="meta-label">EPS Gr.</div><div class="meta-val">60.0%</div></div>
+  <div class="meta-item"><div class="meta-label">Rev Gr.</div><div class="meta-val">58.5%</div></div>
+  <div class="meta-item"><div class="meta-label">% off Hi</div><div class="meta-val">-12.4%</div></div>
+  <div class="meta-item"><div class="meta-label">Sector</div><div class="meta-val" style="font-size:10px">Technology</div></div>
+</div>
+    <div class="risk-line">⚠ Review manually</div>
+    <div class="case-section case-bull">
+      <div class="case-label">📋 Bull Case</div>
+      <div class="case-text">**RESEARCH NOTE: ARISTA NETWORKS, INC. (ANET)**<br>**Date:** Current Trading Session<br>**Sector:** Technology / Networking Hardware<br>**Price:** $190.48 | **RS Rank:** 86.1% | **Position:** Above MA50 ($187.28), MA150 ($181.74), and MA200 ($172.69)<br><br>### 1. BUSINESS QUALITY<br>*   **Core Product:** Arista provides high-performance, software-defined data center and cloud networking solutions. Their flagship product, the EOS (Extensible Operating System), decouples the operating system from hardware, allowing for rapid iteration and customization.<br>*   **Competitive Advantage:** Arista is the dominant player in &quot;white box&quot; and hyperscaler-independent data center switching. Unlike Cisco or Hewlett Packard Enterprise (HPE), Arista’s software-centric approach allows faster time-to-market for new features essential for AI clusters.<br>*   **Key Metric:** The company operates with an operating margin of ~43.8% and a profit margin of ~40.0%, indicating a highly efficient, software-like financial profile for a hardware-heavy business.<br><br>### 2. EARNINGS QUALITY<br>*   **EPS Growth:** Year-over-year EPS growth stands at 60.0%, demonstrating strong acceleration this year.<br>*   **Quality of Earnings:** High gross margins (62.9%) suggest strong pricing power and low cost of goods sold. The absence of debt (Debt/Equity: None) and a current ratio of 3.29 indicate a pristine balance sheet with no financial distress risk.<br>*   **Sustainability:** The earnings growth is backed by actual revenue expansion (58.5%) rather than cost-cutting alone, suggesting high-quality top-line driven growth.<br><br>### 3. REVENUE ACCELERATION<br>*   **Growth Trajectory:** Revenue growth of 58.5% is exceptional for a company with a $240B+ market cap. This indicates we are in a period of revenue acceleration, likely driven by the transition from general-purpose cloud computing to AI-specific infrastructure.<br>*   **Key Drivers:** The primary driver is the massive capital expenditure (CapEx) by hyperscalers (Meta, Amazon, Microsoft) and enterprise AI adopters for GPU clusters. High-bandwidth networking (InfiniBand/Ethernet) is a bottleneck for AI scaling, positioning Arista as a direct beneficiary.<br>*   **Recent Context:** Recent analyst notes highlight that Arista is poised to capitalize on &quot;accelerating networking investments in 2027,&quot; suggesting the revenue ramp is multi-year in nature.<br><br>### 4. COMPETITIVE MOAT<br>*   **Switching Costs:** Once EOS is deployed in a data center fabric, the switching costs are significant due to the complexity of network orchestration and integration with existing cloud workloads.<br>*   **Network Effects:** While software, Arista’s ecosystem of certified hardware partners and specific AI-native features (like low-latency switching for GPU-to-GPU communication) creates a barrier to entry for legacy competitors.<br>*   **Brand in Cloud:** Arista has successfully carved out a &quot;cloud-first&quot; brand identity, distinct from the &quot;enterprise legacy&quot; perception of Cisco. This allows them to win deals purely on performance per dollar in AI environments.<br><br>### 5. INDUSTRY TAILWINDS<br>*   **AI Infrastructure Supercycle:** The industry is in a confirmed supercycle. Recent news (TIKR, 10.6h ago) notes Cisco is up 24% in a month while the S&amp;P 500 fell, driven by a &quot;Networking Supercycle.&quot; Arista, as a pure-play data center AI networking leader, is equally exposed to this tailwind.<br>*   **Post-Quantum &amp; Security Push:** Washington’s push for post-quantum encryption (mentioned in TIKR analysis of CSCO) is forcing a refresh cycle for networking hardware, benefiting all major vendors but particularly those offering modern, updatable software-defined hardware like Arista.<br>*   **Hyperscaler CapEx Commitments:** Zacks (9.6h ago) identifies ANET as a stock poised to deliver gains in 2027 due to strong demand for data centers. Meta’s continued AI spending (as noted in TIKR/30.9h ago regarding Muse retention) confirms that the demand side for AI infrastructure remains sticky and robust.<br><br>### 6. MANAGEMENT EXECUTION<br>*   **Capital Allocation:** Management has consistently shown discipline. With 17.2% insider ownership, management is well-aligned with shareholders.<br>*   **Track Record:** The company has navigated the transition from a niche data center player to a dominant cloud AI networking provider. The high ROE (33.5%) reflects effective use of equity capital.<br>*   **Guidance:** Analyst consensus is &quot;Strong Buy&quot; with a target price of ~$249, implying ~30% upside. This suggests the market believes current guidance is achievable, if not conservative.<br><br>### 7. VALUATION<br>*   **Multiples:** The stock trades at a forward P/E of ~31.6x. For a company growing EPS at 60% and revenue at ~58%, a PEG ratio of 1.17 is reasonable, perhaps slightly premium but justified by the high growth trajectory.<br>*   **Price/Sales:** At ~20x sales, the multiple is rich, typical for high-growth tech hardware. However, given the high gross margins, this is more appropriately valued relative to operating cash flow.<br>*   **Misalignment?** The premium is justified if AI CapEx continues to grow at &gt;30% YoY. The valuation is not cheap, but it is not fundamentally disconnected from growth metrics.<br><br>### 8. KEY RISKS<br>*   **Competition in AI Networking:** Cisco (CSCO) is aggressively pushing its Silicon One and AI networking solutions. Recent news (Zacks, 5.4h ago) notes Cisco is overvalued but justified by AI demand, indicating intense competition. If Cisco gains significant share in the AI-specific low-latency niches, Arista’s growth rate could decelerate.<br>*   **Volatility &amp; Rotation Risk:** Zacks (8.6h ago) highlights ANET in a screen for high-ROE stocks to buy during &quot;intense volatility.&quot; This suggests the stock is a core hold for growth investors but is susceptible to broad market corrections. A pullback in broader tech sentiment could drag ANET down despite strong fundamentals.<br>*   **Customer Concentration:** While diversified, the bulk of growth is driven by a handful of hyperscalers. A shift in CapEx strategy by Meta or Microsoft (e.g., moving to in-house networking chips or different vendors) could impact revenue projections.<br>*   **Technological Shifts:** The recent push for post-quantum encryption (TIKR/CSCO news) could disrupt current hardware assumptions. Arista must ensure its EOS and hardware roadmap remains</div>
+    </div>
+    <div class="case-section case-bear">
+      <div class="case-label">🔴 Bear Case</div>
+      <div class="case-text">ERROR: Groq API call failed — Error code: 429 - {&#x27;error&#x27;: {&#x27;message&#x27;: &quot;Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv8fr6hse5wajyrsa4dwad83` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1200. The request&#x27;s expected output tokens exceed the enforced limit; reduce max_tokens (or the request&#x27;s expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing&quot;, &#x27;type&#x27;: &#x27;tokens&#x27;, &#x27;code&#x27;: &#x27;rate_limit_exceeded&#x27;}}</div>
+    </div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse ANET</div>
+  </div>
+</details>
+<details class="stock-card"
+  data-action="WATCH"
+  data-conviction="MEDIUM">
+  <summary>
+    <div class="card-top">
+      <span class="rank-num">#2</span>
+      <span class="tk">ABNB</span>
+      <span class="co-name">Airbnb, Inc.</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="badge-row">
+      <span class="badge b-watch">WATCH</span>
+      <span class="badge b-medium">MEDIUM</span>
+    </div>
+    
+<div class="score-chips">
+  <span class="chip">Tech <b>16.1/40</b></span>
+  <span class="chip">Fund <b>26.0/40</b></span>
+  <span class='chip'>Score <b>42.1/80</b></span>
+</div>
+    <div class="setup-line">📐 $180.12 is 8.97% below pivot $197.87 — no trigger yet</div><div class="setup-line" style="color:#666">🧲 VCP 1/3 · 10d range 6.9% · ATR 91% of 50d · vol 105% of 50d</div>
+    <div class="rationale">Rule-based score (AI ranking unavailable)</div>
+  </summary>
+  <div class="card-body">
+    
+<div class="meta-grid">
+  <div class="meta-item"><div class="meta-label">Price</div><div class="meta-val">$180.12</div></div>
+  <div class="meta-item"><div class="meta-label">RS Rank</div><div class="meta-val">86.3</div></div>
+  <div class="meta-item"><div class="meta-label">EPS Gr.</div><div class="meta-val">43.0%</div></div>
+  <div class="meta-item"><div class="meta-label">Rev Gr.</div><div class="meta-val">18.9%</div></div>
+  <div class="meta-item"><div class="meta-label">% off Hi</div><div class="meta-val">-9.0%</div></div>
+  <div class="meta-item"><div class="meta-label">Sector</div><div class="meta-val" style="font-size:10px">Consumer Cyclical</div></div>
+</div>
+    <div class="risk-line">⚠ Review manually</div>
+    <div class="case-section case-bull">
+      <div class="case-label">📋 Bull Case</div>
+      <div class="case-text">ERROR: Groq API call failed — Error code: 429 - {&#x27;error&#x27;: {&#x27;message&#x27;: &quot;Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv8fr6hse5wajyrsa4dwad83` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1500. The request&#x27;s expected output tokens exceed the enforced limit; reduce max_tokens (or the request&#x27;s expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing&quot;, &#x27;type&#x27;: &#x27;tokens&#x27;, &#x27;code&#x27;: &#x27;rate_limit_exceeded&#x27;}}</div>
+    </div>
+    <div class="case-section case-bear">
+      <div class="case-label">🔴 Bear Case</div>
+      <div class="case-text">Look, I’m going to start with an immediate accounting error that reveals the broken data feed or the analyst’s incompetence: **Airbnb has zero debt.**<br><br>To even consider this, we need to address the elephant in the room. The data provided lists a **Debt/Equity of 27.008**. In the real world, Airbnb is a net-cash company with a fortress balance sheet and **zero long-term debt**. A D/E of 27 implies massive leverage that would instantly destroy the equity value of any asset-light consumer play. If we take that number literally, this stock is trading at a bankruptcy premium and should be shorted into the ground.<br><br>**I am assuming this is a data artifact or a typo in your source.** I will proceed with the critique based on the *actual* known financial reality of Airbnb (cash-rich, asset-light) versus the provided metrics (Gross Margin 83%, Current Ratio 1.73), while flagging the D/E error as a severe data integrity red flag that disqualifies the initial risk profile calculation.<br><br>Here is the brutal assessment of the bull case for ABaN (Airbnb) based on the provided inputs and market context.<br><br>### 1. ACCOUNTING RED FLAGS &amp; DATA INTEGRITY<br>*   **The D/E Error is a Disqualified Study:** Every serious PM knows ABNB is cash-positive. A D/E of 27.008 is physically impossible for this company&#x27;s reported financials. If this number came from the model, the model is broken. If it came from the analyst, the analyst didn&#x27;t do a balance sheet check. **I do not trust any other metric from this source** (Gross Margin, Current Ratio) until the debt question is resolved.<br>*   **Current Ratio of 1.734 is Weak for Cash King:** Airbnb has historically maintained a massive cash pile. A current ratio of 1.73 suggests liquidity is tighter than anticipated or that they’ve been aggressively returning cash to shareholders (buybacks) and not replenishing it. This is fine if growth is stable, but it removes the &quot;safety cushion&quot; narrative.<br>*   **Net Working Capital Illusion:** Airbnb’s working capital is distorted by deferred revenue (bookings received before the trip). A &quot;standard&quot; current ratio analysis misses the timing mismatch between cash inflows (upfront) and expense recognition (post-stay). This metric is largely useless for ABNB unless adjusted for deferrred revenue.<br><br>### 2. THESIS KILLERS<br>*   **The &quot;Non-AI&quot; Stigma &amp; Multiple Compression:** The news explicitly states ABNB is being bought because it’s a &quot;Non-AI&quot; play in a market where AI names are expensive. **Thesis Killer:** If AI monetization accelerates (e.g., AI-driven dynamic pricing erodes host margins, or AI chatbots replace travel agents altogether), the &quot;premium&quot; paid for ABNB as a &quot;safe harbor&quot; evaporates. The bull case assumes the market will *stay* afraid of AI stocks. I think the market moves on.<br>*   **Regulatory Clampdown:** This is not a new risk, but it is unpriced. ABNB’s 83% Gross Margin is built on a legal gray zone. If major jurisdictions (NYC, Barcelona, Paris) enforce short-term rental restrictions aggressively (as they are beginning to), the supply side of the marketplace contracts. **Single Event:** A coordinated EU regulatory mandate capping short-term rentals would slash revenue by 15-20% overnight.<br><br>### 3. ASSUMPTION STRESS TEST<br>*   **Assumption: &quot;Double-digit growth&quot; (from Motley Fool) is realistic.**<br>    *   **Reality Check:** Tripadvisor and Booking.com are not standing still. Booking Holdings has a home revenue that dwarfs Airbnb’s profit. Airbnb’s growth is becoming harder to sustain as the low-hanging fruit (underutilized vacation homes) is exhausted.<br>    *   **What Must Be True:** That new categories (Experiences, Plus, Long Stays) can offset the slowing growth of standard nights.<br>    *   **Is it realistic?** The Insider Monkey news calls ABNB the &quot;slowest near-term growth&quot; on their non-AI list. If it’s the slowest grower in the peer group, paying up for &quot;quality&quot; is only valid if the multiple is low. At a -9% drawdown from highs, is it cheap? Or is it mean-reverting to a lower multiple because growth is decelerating?<br>*   **Assumption: Insider Ownership (1.0%) is stable.**<br>    *   **Reality Check:** 1.0% ownership is low for a company this mature. Insiders have sold heavily in recent years. This is a yellow flag. If insiders are selling while &quot;smart money&quot; (Piper Sandler, JPMorgan) are upgrading, follow the money. The upgrades look like institutional positioning for 2027, not organic insider conviction.<br><br>### 4. VALUATION RISK<br>*   **Pricing In Perfection:** The stock is only off its high by 9%. The upgrades from Piper Sandler and JPMorgan (cited in the news) have already driven the price up. The &quot;buy point&quot; mentioned in IBD is likely a technical bounce, not a value entry.<br>*   **Multiple Risk:** Airbnb trades at a premium to Booking.com. Why? Because it’s &quot;asset-light&quot; and has higher gross margins (83% vs. ~40-50% for traditional travel). **But:** If the market decides that 83% margins are not sustainable due to regulatory pressure on hosts, the multiple compresses toward the</div>
+    </div>
+    <div class="collapse-bar" onclick="closeCard(this)">▲ Collapse ABNB</div>
+  </div>
+</details>
+</div>
+
+<div class="section">
+  <div class="section-title">📅 Upcoming Earnings</div>
+  <div class="earnings-box"><div class="no-items">No earnings in the next 14 days</div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">📈 Pick Track Record</div>
+  <div class="track-card">
+    <div class="track-grid">
+<div class="track-cell"><div class="track-h">1 Week Fwd · 313 picks</div>
+<div class="track-v tr-neg">-1.85% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 42.8% · avg -1.94%</div></div>
+<div class="track-cell"><div class="track-h">1 Month Fwd · 299 picks</div>
+<div class="track-v tr-neg">-5.43% vs SPY</div>
+<div class="track-h" style="margin-top:3px">beat SPY 34.8% · avg -6.09%</div></div></div>
+    <div class="track-note">Top 5 daily picks tracked forward vs SPY ·
+    84 day(s) of history · builds daily</div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="collapseAll()">▲ Collapse</button>
+
+<div class="footer">
+  HZ Capital Trading Intelligence &nbsp;·&nbsp;
+  2026-12-16 07:02 &nbsp;·&nbsp;
+  Market analysis only — positions &amp; instructions are delivered privately via Telegram. Not financial advice.
+</div>
+
+<script>
+function filterCards(f, btn) {
+  document.querySelectorAll('.filt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('details.stock-card').forEach(function(c) {
+    var show = true;
+    if      (f === 'buy')   show = c.dataset.action === 'BUY NOW';
+    else if (f === 'wait')  show = c.dataset.action.indexOf('WAIT') === 0;
+    else if (f === 'watch') show = c.dataset.action === 'WATCH';
+    else if (f === 'avoid') show = c.dataset.action === 'AVOID';
+    else if (f === 'high')  show = c.dataset.conviction === 'HIGH';
+    c.classList.toggle('hidden', !show);
+  });
+  var v = document.querySelectorAll('details.stock-card:not(.hidden)').length;
+  document.getElementById('stock-count').textContent = v + ' stocks';
+}
+
+/* Close the section this control belongs to and bring its header back into
+   view, so you never lose your place after reading a long note. */
+function closeCard(el) {
+  var d = el.closest('details');
+  if (!d) return;
+  d.open = false;
+  var y = d.getBoundingClientRect().top + window.scrollY - 108;
+  window.scrollTo({ top: y < 0 ? 0 : y, behavior: 'smooth' });
+  updateFab();
+}
+
+function collapseAll() {
+  document.querySelectorAll('details[open]').forEach(function (d) { d.open = false; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateFab();
+}
+
+function updateFab() {
+  var f = document.getElementById('fab');
+  if (!f) return;
+  var n = document.querySelectorAll('details[open]').length;
+  f.classList.toggle('show', n > 0);
+  f.textContent = n > 1 ? '▲ Collapse all (' + n + ')' : '▲ Collapse';
+}
+
+/* toggle doesn't bubble — capture phase catches every <details> */
+document.addEventListener('toggle', updateFab, true);
+document.addEventListener('DOMContentLoaded', updateFab);
+</script>
+</body>
+</html>
